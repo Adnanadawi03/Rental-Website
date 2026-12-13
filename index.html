@@ -3,21 +3,28 @@
 <head>
 <meta charset="utf-8">
 <title>نظام إدارة الإيجارات</title>
-<meta name="claude:search" content="تطبيق ويب عربي لإدارة الإيجارات: عقود الشقق، تسجيل دفعات المستأجرين، تنبيهات التأخر، لوحة تحكم وكشف حساب لكل مالك. يشبه ملف Excel لإدارة العقارات. تُحفظ البيانات في متصفح المستخدم.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%8F%A2%3C/text%3E%3C/svg%3E">
+<meta name="theme-color" content="#1b2a4a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="الإيجارات">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
 --bg:#f3f1ec;--surf:#fff;--ink:#1b2a4a;--mut:#6b7385;--line:#dcd8cf;--acc:#f5a623;--ok:#2e9e5b;--warn:#e07b12;--bad:#d24545;--okbg:#e2f3e9;--warnbg:#fdebd3;--badbg:#f9dcdc;--grey:#e6e8ec;--inp:#fffbe9}
 :root[data-theme="dark"]{--bg:#12182a;--surf:#1b2440;--ink:#eef0f6;--mut:#9aa3bd;--line:#2c3758;--okbg:#1d3a2b;--warnbg:#4a3418;--badbg:#4a2224;--grey:#2a3250;--inp:#262c44}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12182a;--surf:#1b2440;--ink:#eef0f6;--mut:#9aa3bd;--line:#2c3758;--okbg:#1d3a2b;--warnbg:#4a3418;--badbg:#4a2224;--grey:#2a3250;--inp:#262c44}}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+button,select,input,[data-tab]{touch-action:manipulation}
 header{background:#1b2a4a;color:#fff;border-bottom:4px solid var(--acc);padding:14px 16px 0}
-header h1{margin:0 0 10px;font-size:20px}
-nav{display:flex;gap:2px;overflow-x:auto}
+header h1{margin:0 0 10px;font-size:20px;flex-wrap:wrap}
+nav{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
 nav button{background:none;border:0;color:#c5cce0;padding:10px 14px;font:inherit;cursor:pointer;white-space:nowrap;border-radius:8px 8px 0 0}
 nav button.on{background:var(--bg);color:var(--ink);font-weight:700}
 main{max-width:1100px;margin:0 auto;padding:16px}
@@ -27,13 +34,13 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 .card{background:var(--surf);border:1px solid var(--line);border-top:4px solid var(--ink);border-radius:8px;padding:10px 14px}
 .card small{color:var(--mut);display:block}.card b{font-size:26px}
 .card.g{border-top-color:var(--ok)}.card.r{border-top-color:var(--bad)}.card.o{border-top-color:var(--warn)}.card.a{border-top-color:var(--acc)}
-h2{font-size:17px;margin:20px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--acc);display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2{font-size:17px;margin:20px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--acc);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .tw{overflow-x:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;min-width:640px}
 th{background:#1b2a4a;color:#fff;font-weight:500;padding:8px;text-align:right;white-space:nowrap}
 td{padding:7px 8px;border-top:1px solid var(--line);white-space:nowrap}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--grey)}
-.pill{padding:2px 10px;border-radius:99px;font-size:13px;font-weight:500}
+.pill{padding:2px 10px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap}
 .s-سارية,.s-ساري{background:var(--okbg);color:var(--ok)}
 .s-مستحقة-قريباً,.s-ينتهي-قريباً{background:var(--warnbg);color:var(--warn)}
 .s-متأخرة,.s-منتهي{background:var(--badbg);color:var(--bad)}
@@ -52,18 +59,39 @@ label{display:block;font-size:13px;color:var(--mut)}
 .bars i{display:block;width:70%;background:var(--ok);border-radius:3px 3px 0 0;min-height:2px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
 .chip{background:var(--grey);border-radius:99px;padding:2px 4px 2px 12px;display:flex;gap:6px;align-items:center}
-.chip button{border:0;background:none;cursor:pointer;color:var(--bad);font-size:16px}
-dialog{border:0;border-radius:10px;padding:16px;width:min(560px,94vw);background:var(--surf);color:var(--ink)}
+.chip button{border:0;background:none;cursor:pointer;color:var(--bad);font-size:20px;padding:0 6px}
+dialog{border:0;border-radius:10px;padding:16px;width:min(560px,94vw);max-height:88vh;overflow-y:auto;background:var(--surf);color:var(--ink)}
 dialog::backdrop{background:#0008}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .empty{padding:28px;text-align:center;color:var(--mut)}
 .note{color:var(--mut);font-size:13px}
 #toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#1b2a4a;color:#fff;padding:8px 16px;border-radius:8px;z-index:9}#toast[hidden]{display:none}
+/* ===== الجوال ===== */
+@media (max-width:640px){
+ input,select,textarea{font-size:16px;min-height:44px}
+ button.b{min-height:44px;padding:8px 16px}
+ nav button{padding:12px 14px}
+ main{padding:12px}
+ header{padding:12px 12px 0}
+ .card b{font-size:22px}
+ .tw{overflow:visible;background:none;border:0}
+ table,tbody{display:block;min-width:0;width:100%}
+ tr{display:block;background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-bottom:8px}
+ tr.hd{display:none}
+ td{display:flex;justify-content:space-between;align-items:center;gap:12px;border:0;padding:4px 0;white-space:normal}
+ td::before{content:attr(data-l);color:var(--mut);font-size:13px;flex:none}
+ td[data-l=""]::before{display:none}
+ td[data-l=""]{justify-content:flex-end}
+ td[colspan]{display:block;text-align:center}
+ tr.click:hover td{background:none}
+ tr.click:active{background:var(--grey)}
+ .bars{padding:6px;gap:2px}
+}
 @media print{header,.noprint{display:none}body{background:#fff}}
 </style>
 </head>
 <body>
-<header><h1 style="display:flex;justify-content:space-between;align-items:center;gap:8px">نظام إدارة الإيجارات<span style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:400"><span id="sync"></span><button class="b sec" id="xo" data-logout hidden style="padding:3px 10px;font-size:13px">خروج</button></span></h1>
+<header><h1 style="display:flex;justify-content:space-between;align-items:center;gap:8px">نظام إدارة الإيجارات<span style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:400"><span id="sync"></span><button class="b sec" id="xo" data-logout hidden style="padding:3px 10px;font-size:13px;min-height:0">خروج</button></span></h1>
 <nav id="nav"></nav></header>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
@@ -105,7 +133,15 @@ const yearOpts=()=>{let h='';for(let y=2024;y<=2035;y++)h+=`<option ${y==S.year?
 function render(){
  $('#nav').innerHTML=[['dash','لوحة التحكم'],['con','العقود'],['pay','سجل الدفعات'],['own','كشف المالك'],['set','الإعدادات']].map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${t}</button>`).join('');
  $('#app').innerHTML=({dash,con,pay,own,set})[tab]();
+ mobilize();
 }
+/* يحوّل الجداول لبطاقات على الجوال: يضع اسم العمود على كل خلية */
+function mobilize(){
+ document.querySelectorAll('#app table').forEach(t=>{
+  const h=[...t.rows[0].cells].map(c=>c.textContent.trim());
+  [...t.rows].forEach(r=>{
+   if(r.cells[0]&&r.cells[0].tagName==='TH'){r.classList.add('hd');return}
+   [...r.cells].forEach((c,j)=>{if(!c.hasAttribute('colspan'))c.dataset.l=h[j]||''})})})}
 function dash(){
  const a=all(),rented=a.filter(x=>x.tenant),late=a.filter(x=>x.st==='متأخرة'),soon=a.filter(x=>x.st==='مستحقة قريباً');
  const lateAmt=late.reduce((s,x)=>s+(x.val-x.part),0),soonAmt=soon.reduce((s,x)=>s+(x.val-x.part),0);
@@ -144,7 +180,7 @@ function saveC(old){
 function pay(){
  const list=S.payments.map((x,i)=>({...x,i})).filter(x=>!pf||x.code===pf),tot=list.reduce((s,x)=>s+ +x.amount,0);
  const ci=c=>S.contracts.find(x=>x.code===c)||{};
- return`<h2>تسجيل دفعة</h2><form class="form" id="pf" onsubmit="return false"><div><label>رمز الشقة</label><select name="code">${opts(S.contracts.map(x=>x.code),'')}</select></div><div><label>تاريخ القبض</label><input type="date" name="date" value="${today()}"></div><div><label>المبلغ المقبوض</label><input type="number" name="amount" min="0" step="any"></div><div><label>طريقة القبض</label><select name="method">${opts(S.lists.methods,'')}</select></div><div><label>ملاحظات</label><input name="note"></div><button class="b" data-addpay>تسجيل</button></form><p class="note" id="perr" style="color:var(--bad)"></p>
+ return`<h2>تسجيل دفعة</h2><form class="form" id="pf" onsubmit="return false"><div><label>رمز الشقة</label><select name="code">${opts(S.contracts.map(x=>x.code),'')}</select></div><div><label>تاريخ القبض</label><input type="date" name="date" value="${today()}"></div><div><label>المبلغ المقبوض</label><input type="number" inputmode="decimal" name="amount" min="0" step="any"></div><div><label>طريقة القبض</label><select name="method">${opts(S.lists.methods,'')}</select></div><div><label>ملاحظات</label><input name="note"></div><button class="b" data-addpay>تسجيل</button></form><p class="note" id="perr" style="color:var(--bad)"></p>
  <h2>الدفعات المقبوضة <span class="row" style="margin:0;align-items:center"><select style="width:160px" data-pf>${opts(S.contracts.map(x=>x.code),pf).replace('>اختر<','>كل الشقق<')}</select><span class="pill s-سارية">الإجمالي ${nf(tot)} · ${list.length} دفعة</span></span></h2>
  <div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>المالك</th><th>المستأجر</th><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th><th></th></tr>${list.map(x=>{const c=ci(x.code);return`<tr><td><b>${esc(x.code)}</b></td><td>${esc(c.building)}</td><td>${esc(c.owner)}</td><td>${esc(c.tenant)}</td><td>${fd(x.date)}</td><td>${nf(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.note)}</td><td><button class="b del" data-delp="${x.i}">حذف</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">لا توجد دفعات</td></tr>'}</table></div><p class="note">سجّل كل مبلغ في سطر مستقل. الدفعة الجزئية تبقى على نفس التاريخ حتى يكتمل المبلغ.</p>`}
 
@@ -155,15 +191,15 @@ function own(){
  <div class="cards"><div class="card"><small>عدد الشقق</small><b>${a.length}</b></div><div class="card"><small>الإيجار الشهري</small><b>${nf(a.filter(x=>x.tenant).reduce((s,x)=>s+(+x.rent||0),0))}</b></div><div class="card g"><small>المقبوض خلال ${S.year}</small><b>${nf(pays.reduce((s,x)=>s+ +x.amount,0))}</b></div></div>
  <h2>أولاً: شقق ${esc(o)}</h2><div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المستأجر</th><th>الإيجار</th><th>قيمة الدفعة</th><th>المقبوض ${S.year}</th><th>الدفعة القادمة</th><th>الحالة</th></tr>${a.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.tenant)}</td><td>${x.tenant?x.rent:''}</td><td>${x.val||''}</td><td>${nf(x.yr)}</td><td>${fd(x.next)}</td><td>${pill(x.st)}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">لا توجد شقق لهذا المالك</td></tr>'}</table></div>
  <h2>ثانياً: الدفعات المقبوضة خلال ${S.year}</h2><div class="tw"><table><tr><th>الرمز</th><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th></tr>${pays.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${fd(x.date)}</td><td>${nf(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.note)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد دفعات</td></tr>'}</table></div>
- <p class="note">المبالغ هي الإيجارات المقبوضة كاملة، دون عمولة إدارة أو مصاريف. لحفظ الكشف كملف PDF استخدم Export ثم PDF من صفحة الموقع.</p>`}
+ <p class="note">المبالغ هي الإيجارات المقبوضة كاملة، دون عمولة إدارة أو مصاريف.</p>`}
 
 const LN={buildings:'العمارات',owners:'الملاك',methods:'طرق القبض',cycles:'دورات الدفع (أشهر)'};
 function set(){
  return`<h2>القوائم</h2>${Object.keys(LN).map(k=>`<div class="card" style="margin-bottom:10px"><b>${LN[k]}</b><div class="chips">${S.lists[k].map((v,i)=>`<span class="chip">${esc(v)}<button data-rml="${k}:${i}" aria-label="حذف">×</button></span>`).join('')||'<span class="note">فارغة</span>'}</div><div class="row" style="margin:0"><input style="max-width:240px" id="add-${k}" placeholder="أضف اسماً"><button class="b" data-addl="${k}">إضافة</button></div></div>`).join('')}
  <p class="note">إذا غيّرت اسم مالك أو عمارة، غيّره كذلك في العقود التي تستخدمه.</p>
- <h2>التنبيهات</h2><div class="form"><div><label>أيام التنبيه قبل موعد الدفعة</label><input type="number" id="ap" value="${S.alertPay}"></div><div><label>أيام التنبيه قبل انتهاء العقد</label><input type="number" id="ac" value="${S.alertContract}"></div><button class="b" data-alerts>حفظ</button></div>
- <h2>إشعارات المتصفح</h2><div class="card" style="margin-bottom:10px">${'Notification' in window?`<p style="margin:0 0 8px">الحالة: <b>${Notification.permission==='granted'?'مفعّلة':Notification.permission==='denied'?'محظورة من إعدادات المتصفح':'غير مفعّلة'}</b></p><div class="row" style="margin:0"><button class="b" data-notif>تفعيل الإشعارات</button><button class="b sec" data-ntest>تجربة إشعار</button></div>`:'<p style="margin:0">هذا المتصفح لا يدعم الإشعارات.</p>'}<p class="note" style="margin-bottom:0">يظهر الإشعار عند فتح الموقع أو بقائه مفتوحاً في تبويب، مرة كل يوم أو عند تغير الدفعات المتأخرة والمستحقة. لا يصل الإشعار والموقع مغلق.</p></div>
- <h2>نسخة احتياطية</h2><p class="note">البيانات محفوظة في هذا المتصفح فقط. انسخ النص أدناه واحتفظ به كنسخة احتياطية، وللاستعادة الصق نسخة قديمة هنا واضغط استعادة.</p><textarea id="bk" rows="5" style="direction:ltr;font-size:12px">${esc(JSON.stringify(S))}</textarea><div class="row"><button class="b" data-restore>استعادة من النص</button><button class="b sec" data-demo>تحميل بيانات تجريبية</button><button class="b del" data-reset>مسح كل البيانات</button></div><p class="note" id="bmsg"></p>`}
+ <h2>التنبيهات</h2><div class="form"><div><label>أيام التنبيه قبل موعد الدفعة</label><input type="number" inputmode="numeric" id="ap" value="${S.alertPay}"></div><div><label>أيام التنبيه قبل انتهاء العقد</label><input type="number" inputmode="numeric" id="ac" value="${S.alertContract}"></div><button class="b" data-alerts>حفظ</button></div>
+ <h2>إشعارات المتصفح</h2><div class="card" style="margin-bottom:10px">${'Notification' in window?`<p style="margin:0 0 8px">الحالة: <b>${Notification.permission==='granted'?'مفعّلة':Notification.permission==='denied'?'محظورة من إعدادات المتصفح':'غير مفعّلة'}</b></p><div class="row" style="margin:0"><button class="b" data-notif>تفعيل الإشعارات</button><button class="b sec" data-ntest>تجربة إشعار</button></div>`:'<p style="margin:0">هذا المتصفح لا يدعم الإشعارات.</p>'}<p class="note" style="margin-bottom:0">هذه الإشعارات تظهر عند فتح الموقع فقط. لإشعارات تصل والتطبيق مسكّر استخدم بطاقة «إشعارات الجوال» أدناه.</p></div>
+ <h2>نسخة احتياطية</h2><p class="note">البيانات محفوظة في هذا المتصفح، وفي السحابة إذا سجّلت الدخول. انسخ النص أدناه واحتفظ به كنسخة احتياطية، وللاستعادة الصق نسخة قديمة هنا واضغط استعادة.</p><textarea id="bk" rows="5" style="direction:ltr;font-size:12px">${esc(JSON.stringify(S))}</textarea><div class="row"><button class="b" data-restore>استعادة من النص</button><button class="b sec" data-demo>تحميل بيانات تجريبية</button><button class="b del" data-reset>مسح كل البيانات</button></div><p class="note" id="bmsg"></p>`}
 
 function demo(){
  const t=today(),y=+t.slice(0,4);
@@ -211,11 +247,11 @@ function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeou
 DL={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}};
 if(window.ExcelJS)render();
 
-/* ===== الحفظ السحابي المجاني (Supabase). املأ الإعدادات من README ===== */
+/* ===== الحفظ السحابي المجاني (Supabase) ===== */
 const SUPABASE_URL="https://lpdihpqtkozwqgtjgqxv.supabase.co",SUPABASE_KEY="sb_publishable_BBNe3wCKQIEGVycQxqQlJw_YOFmr-0A";
 let CL=null,cloudReady=false,ct=null;
 const sync=t=>{const e=$('#sync');if(e)e.textContent=t};
-function openLogin(){const l=$('#lg');l.innerHTML=`<h2 style="margin-top:0">تسجيل الدخول</h2><div class="form" style="border:0;padding:0"><div><label>البريد الإلكتروني</label><input id="em" type="email" dir="ltr"></div><div><label>كلمة المرور (6 أحرف على الأقل)</label><input id="pw" type="password" dir="ltr"></div></div><p class="note" id="lerr" style="color:var(--bad)"></p><div class="row"><button class="b" data-login="in">دخول</button><button class="b sec" data-login="up">إنشاء حساب جديد</button></div>`;if(!l.open)l.showModal()}
+function openLogin(){const l=$('#lg');l.innerHTML=`<h2 style="margin-top:0">تسجيل الدخول</h2><div class="form" style="border:0;padding:0"><div><label>البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autocomplete="username"></div><div><label>كلمة المرور (6 أحرف على الأقل)</label><input id="pw" type="password" dir="ltr" autocomplete="current-password"></div></div><p class="note" id="lerr" style="color:var(--bad)"></p><div class="row"><button class="b" data-login="in">دخول</button><button class="b sec" data-login="up">إنشاء حساب جديد</button></div>`;if(!l.open)l.showModal()}
 async function authGo(m){const e=$('#em').value.trim(),p=$('#pw').value,A=CL.sb.auth;
  const r=m==='up'?await A.signUp({email:e,password:p}):await A.signInWithPassword({email:e,password:p});
  if(r.error){const g=r.error.message||'';$('#lerr').textContent=/Invalid login/i.test(g)?'البريد أو كلمة المرور غير صحيحة':/already registered/i.test(g)?'هذا البريد مسجل مسبقاً':/Email not confirmed/i.test(g)?'أكّد بريدك من الرسالة المرسلة إليك':/signups not allowed|disabled/i.test(g)?'إنشاء الحسابات مغلق':/at least|weak/i.test(g)?'كلمة المرور ضعيفة':'تعذّر الدخول: '+g;return}
@@ -241,7 +277,7 @@ function cloudSave(){
  ct=setTimeout(async()=>{const r=await CL.sb.from('rent_data').upsert({user_id:CL.uid,json:JSON.stringify(S),updated_at:new Date().toISOString()});sync(r.error?'تعذّر الحفظ السحابي':'☁ محفوظ')},700)}
 initCloud();
 
-/* ===== إشعارات المتصفح ===== */
+/* ===== إشعارات المتصفح (تعمل والموقع مفتوح) ===== */
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 async function notify(t,b){
  try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(t,{body:b,tag:'rent',dir:'rtl',lang:'ar'});return}}catch(e){}
@@ -293,5 +329,6 @@ async function exportTenant(code){
  }catch(e){toast(e&&e.code==='declined'?'تم إلغاء الحفظ':'تعذّر حفظ الملف')}
 }
 </script>
+<script src="push.js"></script>
 </body>
 </html>
