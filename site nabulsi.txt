@@ -1,0 +1,4 @@
+
+database pass:- Nabulsi2026
+
+API URL:-https://lpdihpqtkozwqgtjgqxv.supabase.co/rest/v1/
