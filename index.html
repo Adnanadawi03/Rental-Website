@@ -162,6 +162,7 @@ function set(){
  return`<h2>القوائم</h2>${Object.keys(LN).map(k=>`<div class="card" style="margin-bottom:10px"><b>${LN[k]}</b><div class="chips">${S.lists[k].map((v,i)=>`<span class="chip">${esc(v)}<button data-rml="${k}:${i}" aria-label="حذف">×</button></span>`).join('')||'<span class="note">فارغة</span>'}</div><div class="row" style="margin:0"><input style="max-width:240px" id="add-${k}" placeholder="أضف اسماً"><button class="b" data-addl="${k}">إضافة</button></div></div>`).join('')}
  <p class="note">إذا غيّرت اسم مالك أو عمارة، غيّره كذلك في العقود التي تستخدمه.</p>
  <h2>التنبيهات</h2><div class="form"><div><label>أيام التنبيه قبل موعد الدفعة</label><input type="number" id="ap" value="${S.alertPay}"></div><div><label>أيام التنبيه قبل انتهاء العقد</label><input type="number" id="ac" value="${S.alertContract}"></div><button class="b" data-alerts>حفظ</button></div>
+ <h2>إشعارات المتصفح</h2><div class="card" style="margin-bottom:10px">${'Notification' in window?`<p style="margin:0 0 8px">الحالة: <b>${Notification.permission==='granted'?'مفعّلة':Notification.permission==='denied'?'محظورة من إعدادات المتصفح':'غير مفعّلة'}</b></p><div class="row" style="margin:0"><button class="b" data-notif>تفعيل الإشعارات</button><button class="b sec" data-ntest>تجربة إشعار</button></div>`:'<p style="margin:0">هذا المتصفح لا يدعم الإشعارات.</p>'}<p class="note" style="margin-bottom:0">يظهر الإشعار عند فتح الموقع أو بقائه مفتوحاً في تبويب، مرة كل يوم أو عند تغير الدفعات المتأخرة والمستحقة. لا يصل الإشعار والموقع مغلق.</p></div>
  <h2>نسخة احتياطية</h2><p class="note">البيانات محفوظة في هذا المتصفح فقط. انسخ النص أدناه واحتفظ به كنسخة احتياطية، وللاستعادة الصق نسخة قديمة هنا واضغط استعادة.</p><textarea id="bk" rows="5" style="direction:ltr;font-size:12px">${esc(JSON.stringify(S))}</textarea><div class="row"><button class="b" data-restore>استعادة من النص</button><button class="b sec" data-demo>تحميل بيانات تجريبية</button><button class="b del" data-reset>مسح كل البيانات</button></div><p class="note" id="bmsg"></p>`}
 
 function demo(){
@@ -178,6 +179,8 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button,tr[data-edit],[data-tab]');if(!t)return;const d=t.dataset;
  if(d.del!==undefined||t.classList.contains('del')){if(!t.classList.contains('arm')){t.classList.add('arm');t.dataset.txt=t.textContent;t.textContent='اضغط للتأكيد';return}}
  if(d.xt){exportTenant(d.xt);return}
+ if(d.notif!==undefined){Notification.requestPermission().then(()=>{render();checkAlerts(1)});return}
+ if(d.ntest!==undefined){notify('تجربة التنبيه','هكذا ستظهر تنبيهات الإيجارات على جهازك');return}
  if(d.login){authGo(d.login);return}
  if(d.logout!==undefined){try{localStorage.removeItem(KEY)}catch(x){}S=JSON.parse(JSON.stringify(DEF));CL.sb.auth.signOut();return}
  if(d.tab){tab=d.tab;render();return}
@@ -237,6 +240,25 @@ function cloudSave(){
  sync('جارٍ الحفظ...');clearTimeout(ct);
  ct=setTimeout(async()=>{const r=await CL.sb.from('rent_data').upsert({user_id:CL.uid,json:JSON.stringify(S),updated_at:new Date().toISOString()});sync(r.error?'تعذّر الحفظ السحابي':'☁ محفوظ')},700)}
 initCloud();
+
+/* ===== إشعارات المتصفح ===== */
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+async function notify(t,b){
+ try{const r=await navigator.serviceWorker?.getRegistration();if(r){await r.showNotification(t,{body:b,tag:'rent',dir:'rtl',lang:'ar'});return}}catch(e){}
+ try{new Notification(t,{body:b,tag:'rent',dir:'rtl',lang:'ar'})}catch(e){}}
+function checkAlerts(force){
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ if(CL&&!cloudReady)return;
+ const al=all().filter(x=>x.st==='متأخرة'||x.st==='مستحقة قريباً');
+ if(!al.length)return;
+ const key=today()+'|'+al.map(x=>x.code+x.st).sort().join();
+ let last='';try{last=localStorage.getItem('rent-notif')||''}catch(e){}
+ if(!force&&last===key)return;
+ try{localStorage.setItem('rent-notif',key)}catch(e){}
+ const late=al.filter(x=>x.st==='متأخرة'),when=x=>x.left===0?'اليوم':x.left===1?'غداً':'بعد '+x.left+' أيام';
+ const lines=al.sort((a,b)=>a.left-b.left).slice(0,5).map(x=>x.tenant+' ('+x.code+') '+(x.st==='متأخرة'?'متأخرة':when(x))+' - '+nf(x.val-x.part)+' دينار');
+ notify('إيجارات: '+late.length+' متأخرة، '+(al.length-late.length)+' مستحقة قريباً',lines.join('\n')+(al.length>5?'\nوغيرها...':''))}
+setTimeout(checkAlerts,2500);setInterval(checkAlerts,60000);
 async function exportTenant(code){
  if(!DL||!window.ExcelJS)return toast('التصدير غير متاح هنا');
  const x=all().find(c=>c.code===code);if(!x)return;
