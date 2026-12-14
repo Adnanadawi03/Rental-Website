@@ -132,6 +132,16 @@ header nav{justify-content:center}
  .cards{grid-template-columns:repeat(2,1fr)}
  tbody tr:nth-child(even) td{background:none}
 }
+/* ===== جدول يتسع للشاشة بدون سلايدر ===== */
+main{max-width:min(1600px,98vw)}
+.ic{padding:5px 9px}
+@media (min-width:641px){
+ table{min-width:0}
+ .tw table th,.tw table td{white-space:normal}
+ .ct th,.ct td{padding:6px 5px;font-size:13px}
+ .ct td:last-child{white-space:nowrap}
+ .ic .t{display:none}
+}
 @media print{header,.noprint{display:none}body{background:#fff}}
 </style>
 </head>
@@ -223,7 +233,7 @@ function dash(){
  if(!S.contracts.length)return`<div class="empty card"><p><b style="font-size:18px">ابدأ بإضافة العمارات والملاك ثم الشقق</b></p><p>١) من «الإعدادات» أضف العمارات والملاك. ٢) من «العقود» أضف شقة. ٣) سجّل الدفعات من «سجل الدفعات».</p><div class="row" style="justify-content:center"><button class="b" data-go="set">فتح الإعدادات</button><button class="b sec" data-demo>تحميل بيانات تجريبية</button></div></div>`;
  return`${late.length?`<div class="banner bad">تنبيه: ${late.length} دفعة متأخرة بقيمة ${nf(lateAmt)} دينار</div>`:`<div class="banner ok">لا توجد دفعات متأخرة</div>`}
  <div class="row" style="margin:0 0 12px;align-items:center"><label>السنة المعروضة</label><select style="width:100px" data-year>${yearOpts()}</select></div>
- <div class="cards"><div class="card"><small>إجمالي الشقق</small><b>${a.length}</b></div><div class="card g"><small>المؤجرة</small><b>${rented.length}</b></div><div class="card"><small>الفارغة</small><b>${a.length-rented.length}</b></div><div class="card a"><small>نسبة الإشغال</small><b>${a.length?Math.round(rented.length/a.length*100):0}%</b></div><div class="card"><small>الإيجار الشهري (دينار)</small><b>${nf(rentM)}</b></div><div class="card a"><small>الإيجار السنوي (دينار)</small><b>${nf(rentM*12)}</b><small>الشهري × 12</small></div><div class="card g"><small>المقبوض خلال ${S.year}</small><b>${nf(yr)}</b></div></div>
+ <div class="cards"><div class="card"><small>إجمالي الشقق</small><b>${a.length}</b></div><div class="card g"><small>المؤجرة</small><b>${rented.length}</b></div><div class="card"><small>الفارغة</small><b>${a.length-rented.length}</b></div><div class="card a"><small>نسبة الإشغال</small><b>${a.length?Math.round(rented.length/a.length*100):0}%</b></div></div>
  <div class="cards"><div class="card r"><small>متأخرات (دينار)</small><b>${nf(lateAmt)}</b><small>${late.length} دفعة</small></div><div class="card o"><small>مستحقة قريباً (دينار)</small><b>${nf(soonAmt)}</b><small>${soon.length} دفعة</small></div><div class="card o"><small>عقود تنتهي قريباً</small><b>${a.filter(x=>x.cst==='ينتهي قريباً').length}</b></div><div class="card r"><small>عقود منتهية</small><b>${a.filter(x=>x.cst==='منتهي').length}</b></div></div>
  <h2>الدفعات القادمة (أقرب 10)</h2><div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المستأجر</th><th>الهاتف</th><th>التاريخ</th><th>القيمة</th><th>الأيام</th><th>الحالة</th></tr>${up.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.tenant)}</td><td>${esc(x.phone)}</td><td>${fd(x.next)}</td><td>${nf(x.val-x.part)}</td><td>${x.left}</td><td>${pill(x.st)}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">لا توجد دفعات مجدولة</td></tr>'}</table></div>
  <h2>التحصيل الشهري ${S.year}</h2><div class="bars">${m.map((v,i)=>`<div title="${nf(v)}"><span>${v?nf(v):''}</span><i style="height:${v/mx*100}px"></i><span>${i+1}</span></div>`).join('')}</div>
@@ -231,16 +241,17 @@ function dash(){
 
 function con(){
  const a=all();
- return`<h2>العقود <button class="b" data-edit="">+ إضافة شقة</button></h2><div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المالك</th><th>المستأجر</th><th>الدورة</th><th>الإيجار</th><th>سنوياً</th><th>نهاية العقد</th><th>المقبوض</th><th>عليه</th><th>الدفعة القادمة</th><th>حالة الدفعة</th><th>حالة العقد</th><th></th></tr>${a.map(x=>`<tr class="click" data-edit="${esc(x.code)}"><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.owner)}</td><td>${esc(x.tenant)}</td><td>${x.cycle||''}</td><td>${x.rent||''}</td><td>${x.rent?nf(x.rent*12):''}</td><td>${fd(x.end)}</td><td>${nf(x.rec)}</td><td style="${x.owed>0?'color:var(--bad);font-weight:700':''}">${x.owed>0?nf(x.owed):''}</td><td>${fd(x.next)}</td><td>${pill(x.st)}</td><td>${pill(x.cst)}</td><td>${x.tenant&&x.phone?`<button class="b sec" data-wm="${esc(x.code)}">تذكير واتساب</button> `:''}${DL&&x.tenant?`<button class="b sec" data-xt="${esc(x.code)}">تصدير Excel</button>`:''}</td></tr>`).join('')||'<tr><td colspan="15" class="empty">لا توجد شقق بعد. اضغط «إضافة شقة».</td></tr>'}</table></div><p class="note">اضغط على أي سطر لتعديل الشقة أو تغيير المستأجر أو حذفها. عند تغيير المستأجر أو الإيجار اكتب بداية عقد جديدة وتاريخ أول دفعة مستحقة.</p>`}
+ return`<h2>العقود <button class="b" data-edit="">+ إضافة شقة</button></h2><div class="tw"><table class="ct"><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المالك</th><th>المستأجر</th><th>الدورة</th><th>الإيجار</th><th>سنوياً</th><th>نهاية العقد</th><th>المقبوض</th><th>عليه</th><th>الدفعة القادمة</th><th>حالة الدفعة</th><th>حالة العقد</th><th></th></tr>${a.map(x=>`<tr class="click" data-edit="${esc(x.code)}"><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.owner)}</td><td>${esc(x.tenant)}</td><td>${x.cycle||''}</td><td>${x.rent||''}</td><td>${x.rent?nf(x.rent*12):''}</td><td>${fd(x.end)}</td><td>${nf(x.rec)}</td><td style="${x.owed>0?'color:var(--bad);font-weight:700':''}">${x.owed>0?nf(x.owed):''}</td><td>${fd(x.next)}</td><td>${pill(x.st)}</td><td>${pill(x.cst)}</td><td>${x.tenant&&x.phone?`<button class="b sec ic" data-wm="${esc(x.code)}" title="تذكير واتساب" aria-label="تذكير واتساب">💬<span class="t"> تذكير واتساب</span></button> `:''}${DL&&x.tenant?`<button class="b sec ic" data-xt="${esc(x.code)}" title="تصدير كشف Excel" aria-label="تصدير كشف Excel">📥<span class="t"> تصدير Excel</span></button>`:''}</td></tr>`).join('')||'<tr><td colspan="15" class="empty">لا توجد شقق بعد. اضغط «إضافة شقة».</td></tr>'}</table></div><p class="note">اضغط على أي سطر لتعديل الشقة أو تغيير المستأجر أو حذفها. عند تغيير المستأجر أو الإيجار اكتب بداية عقد جديدة وتاريخ أول دفعة مستحقة.</p>`}
 
 function openEdit(code){
  const c=S.contracts.find(x=>x.code===code)||{code:'',building:'',owner:'',flat:'',tenant:'',phone:'',cycle:'',start:'',end:'',rent:'',firstDue:''};
- const f=(k,l,t='text')=>`<div><label>${l}</label><input type="${t}" name="${k}" value="${esc(c[k])}"></div>`;
+ const f=(k,l,t='text')=>t==='date'?`<div><label>${l}</label><input type="text" name="${k}" data-date inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" dir="ltr" value="${esc(fd(c[k]))}"></div>`:`<div><label>${l}</label><input type="${t}" name="${k}" value="${esc(c[k])}"></div>`;
  $('#dlg').innerHTML=`<form id="cf" onsubmit="return false"><h2 style="margin-top:0">${code?'تعديل شقة':'شقة جديدة'}</h2><div class="form" style="border:0;padding:0">${f('code','رمز الشقة (فريد)')}<div><label>العمارة</label><select name="building">${opts(S.lists.buildings,c.building)}</select></div><div><label>المالك</label><select name="owner">${opts(S.lists.owners,c.owner)}</select></div>${f('flat','رقم الشقة')}${f('tenant','اسم المستأجر (اتركه فارغاً إذا الشقة فارغة)')}${f('phone','هاتف المستأجر','tel')}<div><label>الدفع كل (أشهر)</label><select name="cycle">${opts(S.lists.cycles,c.cycle)}</select></div>${f('rent','الإيجار الشهري (دينار)','number')}${f('start','بداية العقد','date')}${f('end','نهاية العقد','date')}${f('firstDue','تاريخ أول دفعة مستحقة','date')}</div><p class="note" id="err" style="color:var(--bad)"></p><div class="row"><button class="b" data-save="${esc(code)}">حفظ</button><button class="b sec" data-close>إلغاء</button>${code?`<button class="b del" data-delc="${esc(code)}">حذف الشقة</button>`:''}</div></form>`;
  $('#dlg').showModal()}
 function saveC(old){
  const fm=new FormData($('#cf')),c=Object.fromEntries(fm.entries());c.code=c.code.trim();
  const err=m=>{$('#err').textContent=m};
+ for(const k of ['start','end','firstDue']){if(c[k]){const v=pd(c[k]);if(!v)return err('صيغة التاريخ غير صحيحة، اكتبه هكذا: dd/mm/yyyy');c[k]=v}}
  if(!c.code)return err('اكتب رمز الشقة');
  if(S.contracts.some(x=>x.code===c.code&&x.code!==old))return err('هذا الرمز مستخدم لشقة أخرى');
  if(c.start&&c.end&&c.end<=c.start)return err('نهاية العقد يجب أن تكون بعد البداية');
@@ -251,7 +262,7 @@ function saveC(old){
 function pay(){
  const list=S.payments.map((x,i)=>({...x,i})).filter(x=>!pf||x.code===pf),tot=list.reduce((s,x)=>s+ +x.amount,0);
  const ci=c=>S.contracts.find(x=>x.code===c)||{};
- return`<h2>تسجيل دفعة</h2><form class="form" id="pf" onsubmit="return false"><div><label>رمز الشقة</label><select name="code">${opts(S.contracts.map(x=>x.code),'')}</select></div><div><label>تاريخ القبض</label><input type="date" name="date" value="${today()}"></div><div><label>المبلغ المقبوض</label><input type="number" inputmode="decimal" name="amount" min="0" step="any"></div><div><label>طريقة القبض</label><select name="method">${opts(S.lists.methods,'')}</select></div><div><label>ملاحظات</label><input name="note"></div><button class="b" data-addpay>تسجيل</button></form><p class="note" id="perr" style="color:var(--bad)"></p>
+ return`<h2>تسجيل دفعة</h2><form class="form" id="pf" onsubmit="return false"><div><label>رمز الشقة</label><select name="code">${opts(S.contracts.map(x=>x.code),'')}</select></div><div><label>تاريخ القبض</label><input type="text" name="date" data-date inputmode="numeric" maxlength="10" placeholder="dd/mm/yyyy" dir="ltr" value="${fd(today())}"></div><div><label>المبلغ المقبوض</label><input type="number" inputmode="decimal" name="amount" min="0" step="any"></div><div><label>طريقة القبض</label><select name="method">${opts(S.lists.methods,'')}</select></div><div><label>ملاحظات</label><input name="note"></div><button class="b" data-addpay>تسجيل</button></form><p class="note" id="perr" style="color:var(--bad)"></p>
  <h2>الدفعات المقبوضة <span class="row" style="margin:0;align-items:center"><select style="width:160px" data-pf>${opts(S.contracts.map(x=>x.code),pf).replace('>اختر<','>كل الشقق<')}</select><span class="pill s-سارية">الإجمالي ${nf(tot)} · ${list.length} دفعة</span></span></h2>
  <div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>المالك</th><th>المستأجر</th><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th><th></th></tr>${list.map(x=>{const c=ci(x.code);return`<tr><td><b>${esc(x.code)}</b></td><td>${esc(c.building)}</td><td>${esc(c.owner)}</td><td>${esc(c.tenant)}</td><td>${fd(x.date)}</td><td>${nf(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.note)}</td><td><button class="b" data-wp="${x.i}">وصل PDF</button> <button class="b sec" data-wr="${x.i}">رسالة واتساب</button> <button class="b del" data-delp="${x.i}">حذف</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">لا توجد دفعات</td></tr>'}</table></div><p class="note">سجّل كل مبلغ في سطر مستقل. الدفعة الجزئية تبقى على نفس التاريخ حتى يكتمل المبلغ.</p>`}
 
@@ -310,7 +321,7 @@ document.addEventListener('click',e=>{
  if(d.save!==undefined){saveC(d.save);return}
  if(d.delc){S.contracts=S.contracts.filter(x=>x.code!==d.delc);save();$('#dlg').close();render();return}
  if(d.addpay!==undefined){const c=Object.fromEntries(new FormData($('#pf')).entries());
-  if(!c.code||!c.date||!(+c.amount>0)){$('#perr').textContent='اختر الشقة واكتب التاريخ والمبلغ';return}
+  c.date=pd(c.date);if(!c.code||!c.date||!(+c.amount>0)){$('#perr').textContent='اختر الشقة واكتب التاريخ (dd/mm/yyyy) والمبلغ';return}
   S.payments.push(c);save();render();askReceipt(S.payments.length-1);return}
  if(d.delp!==undefined){S.payments.splice(+d.delp,1);save();render();return}
  if(d.addl){const v=$('#add-'+d.addl).value.trim();if(v&&!S.lists[d.addl].includes(v)){S.lists[d.addl].push(d.addl==='cycles'?+v:v);save();render()}return}
@@ -320,6 +331,8 @@ document.addEventListener('click',e=>{
  if(d.demo!==undefined){demo();return}
  if(d.reset!==undefined){S=JSON.parse(JSON.stringify(DEF));save();render()}
 });
+function pd(t){const m=String(t).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(!m)return '';const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return '';return y+'-'+p(mo)+'-'+p(d)}
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches||!t.matches('[data-date]'))return;const d=t.value.replace(/\D/g,'').slice(0,8);let o=d.slice(0,2);if(d.length>2)o+='/'+d.slice(2,4);if(d.length>4)o+='/'+d.slice(4);t.value=o});
 document.addEventListener('change',e=>{const d=e.target.dataset;
  if(d.year!==undefined){S.year=+e.target.value;save();render()}
  if(d.owner!==undefined){S.owner=e.target.value;save();render()}
