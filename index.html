@@ -87,11 +87,56 @@ dialog::backdrop{background:#0008}
  tr.click:active{background:var(--grey)}
  .bars{padding:6px;gap:2px}
 }
+/* ===== تحسين الشكل ===== */
+body{background:linear-gradient(180deg,var(--bg),var(--bg))}
+header{position:sticky;top:0;z-index:15;background:linear-gradient(135deg,#1b2a4a,#26407a);box-shadow:0 2px 10px #0003}
+header h1{font-size:19px;letter-spacing:.2px}
+nav button{display:flex;align-items:center;gap:6px;border-radius:10px 10px 0 0;transition:background .15s,color .15s}
+nav button:hover{color:#fff}
+nav button i{font-style:normal}
+nav button.on{box-shadow:inset 0 3px 0 var(--acc)}
+main{padding-top:20px}
+.card{border-radius:12px;box-shadow:0 1px 3px #0000000f;transition:transform .15s}
+.card b{letter-spacing:-.3px}
+.tw{border-radius:12px;box-shadow:0 1px 3px #0000000f}
+th{font-size:13px;letter-spacing:.2px}
+th:first-child{border-top-right-radius:0}
+tbody tr:nth-child(even) td{background:color-mix(in srgb,var(--grey) 30%,transparent)}
+tr.click:hover td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+button.b{border-radius:8px;font-weight:500;transition:opacity .15s,transform .05s}
+button.b:hover{opacity:.9}button.b:active{transform:scale(.97)}
+input,select,textarea{border-radius:8px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px #f5a62333;outline:0}
+.form{border-radius:12px;box-shadow:0 1px 3px #0000000f}
+.pill{padding:3px 12px}
+.banner{border-radius:10px;box-shadow:0 1px 3px #0000001a}
+.empty{border-radius:12px}
+dialog{box-shadow:0 20px 60px #0006;border-radius:14px}
+h2{font-size:16px;margin-top:24px}
+header nav{justify-content:center}
+#nt{display:none}
+@media (max-width:640px){
+ #nt{display:inline-block}
+ header nav{position:fixed;bottom:0;left:0;right:0;z-index:30;background:var(--surf);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);justify-content:space-around;gap:0;box-shadow:0 -4px 16px #0002;overflow:visible}
+ header nav button{flex:1;flex-direction:column;gap:1px;padding:8px 2px 6px;border-radius:0;color:var(--mut);font-size:11px;min-height:56px}
+ header nav button i{font-size:20px;line-height:1.2}
+ header nav button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--acc);background:none}
+ body.navoff header nav{display:none}
+ body:not(.navoff) main{padding-bottom:96px}
+ body:not(.navoff) #toast{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ header{padding-bottom:10px}
+ header h1{grid-template-columns:1fr!important;gap:6px!important}
+ header h1>span:first-child{display:none}
+ header h1>span:last-child{justify-content:center!important}
+ header h1{margin:0}
+ .cards{grid-template-columns:repeat(2,1fr)}
+ tbody tr:nth-child(even) td{background:none}
+}
 @media print{header,.noprint{display:none}body{background:#fff}}
 </style>
 </head>
 <body>
-<header><h1 style="display:flex;justify-content:space-between;align-items:center;gap:8px">نظام إدارة الإيجارات<span style="display:flex;gap:8px;align-items:center;font-size:13px;font-weight:400"><span id="sync"></span><button class="b sec" id="xo" data-logout hidden style="padding:3px 10px;font-size:13px;min-height:0">خروج</button></span></h1>
+<header><h1 style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px"><span></span><span style="text-align:center">🏢 نظام إدارة الإيجارات</span><span style="display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:13px;font-weight:400"><button class="b sec" id="nt" data-navt aria-label="القائمة" style="padding:3px 10px;font-size:15px;min-height:0">☰</button><span id="sync"></span><button class="b sec" id="xo" data-logout hidden style="padding:3px 10px;font-size:13px;min-height:0">خروج</button></span></h1>
 <nav id="nav"></nav></header>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
@@ -131,7 +176,7 @@ const opts=(a,v)=>`<option value="">اختر</option>`+a.map(x=>`<option ${Strin
 const yearOpts=()=>{let h='';for(let y=2024;y<=2035;y++)h+=`<option ${y==S.year?'selected':''}>${y}</option>`;return h};
 
 function render(){
- $('#nav').innerHTML=[['dash','لوحة التحكم'],['con','العقود'],['pay','سجل الدفعات'],['own','كشف المالك'],['set','الإعدادات']].map(([k,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}">${t}</button>`).join('');
+ $('#nav').innerHTML=[['dash','📊','لوحة التحكم'],['con','📄','العقود'],['pay','💵','الدفعات'],['own','👤','كشف المالك'],['set','⚙️','الإعدادات']].map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}"><i>${i}</i><span>${t}</span></button>`).join('');
  $('#app').innerHTML=({dash,con,pay,own,set})[tab]();
  mobilize();
 }
@@ -197,7 +242,7 @@ const LN={buildings:'العمارات',owners:'الملاك',methods:'طرق ا�
 function set(){
  return`<h2>القوائم</h2>${Object.keys(LN).map(k=>`<div class="card" style="margin-bottom:10px"><b>${LN[k]}</b><div class="chips">${S.lists[k].map((v,i)=>`<span class="chip">${esc(v)}<button data-rml="${k}:${i}" aria-label="حذف">×</button></span>`).join('')||'<span class="note">فارغة</span>'}</div><div class="row" style="margin:0"><input style="max-width:240px" id="add-${k}" placeholder="أضف اسماً"><button class="b" data-addl="${k}">إضافة</button></div></div>`).join('')}
  <p class="note">إذا غيّرت اسم مالك أو عمارة، غيّره كذلك في العقود التي تستخدمه.</p>
- <h2>التنبيهات</h2><div class="form"><div><label>أيام التنبيه قبل موعد الدفعة</label><input type="number" inputmode="numeric" id="ap" value="${S.alertPay}"></div><div><label>أيام التنبيه قبل انتهاء العقد</label><input type="number" inputmode="numeric" id="ac" value="${S.alertContract}"></div><button class="b" data-alerts>حفظ</button></div>
+ <h2>التنبيهات</h2><div class="form"><div><label>أيام التذكير اليومي قبل موعد الدفعة</label><input type="number" inputmode="numeric" id="ap" value="${S.alertPay}"></div><div><label>أيام التنبيه قبل انتهاء العقد</label><input type="number" inputmode="numeric" id="ac" value="${S.alertContract}"></div><button class="b" data-alerts>حفظ</button></div>
  <h2>إشعارات المتصفح</h2><div class="card" style="margin-bottom:10px">${'Notification' in window?`<p style="margin:0 0 8px">الحالة: <b>${Notification.permission==='granted'?'مفعّلة':Notification.permission==='denied'?'محظورة من إعدادات المتصفح':'غير مفعّلة'}</b></p><div class="row" style="margin:0"><button class="b" data-notif>تفعيل الإشعارات</button><button class="b sec" data-ntest>تجربة إشعار</button></div>`:'<p style="margin:0">هذا المتصفح لا يدعم الإشعارات.</p>'}<p class="note" style="margin-bottom:0">هذه الإشعارات تظهر عند فتح الموقع فقط. لإشعارات تصل والتطبيق مسكّر استخدم بطاقة «إشعارات الجوال» أدناه.</p></div>
  <h2>نسخة احتياطية</h2><p class="note">البيانات محفوظة في هذا المتصفح، وفي السحابة إذا سجّلت الدخول. انسخ النص أدناه واحتفظ به كنسخة احتياطية، وللاستعادة الصق نسخة قديمة هنا واضغط استعادة.</p><textarea id="bk" rows="5" style="direction:ltr;font-size:12px">${esc(JSON.stringify(S))}</textarea><div class="row"><button class="b" data-restore>استعادة من النص</button><button class="b sec" data-demo>تحميل بيانات تجريبية</button><button class="b del" data-reset>مسح كل البيانات</button></div><p class="note" id="bmsg"></p>`}
 
@@ -215,6 +260,7 @@ document.addEventListener('click',e=>{
  const t=e.target.closest('button,tr[data-edit],[data-tab]');if(!t)return;const d=t.dataset;
  if(d.del!==undefined||t.classList.contains('del')){if(!t.classList.contains('arm')){t.classList.add('arm');t.dataset.txt=t.textContent;t.textContent='اضغط للتأكيد';return}}
  if(d.xt){exportTenant(d.xt);return}
+ if(d.navt!==undefined){document.body.classList.toggle('navoff');try{localStorage.setItem('rent-navoff',document.body.classList.contains('navoff')?'1':'')}catch(x){}return}
  if(d.notif!==undefined){Notification.requestPermission().then(()=>{render();checkAlerts(1)});return}
  if(d.ntest!==undefined){notify('تجربة التنبيه','هكذا ستظهر تنبيهات الإيجارات على جهازك');return}
  if(d.login){authGo(d.login);return}
@@ -287,14 +333,15 @@ function checkAlerts(force){
  if(CL&&!cloudReady)return;
  const al=all().filter(x=>x.st==='متأخرة'||x.st==='مستحقة قريباً');
  if(!al.length)return;
- const key=today()+'|'+al.map(x=>x.code+x.st).sort().join();
- let last='';try{last=localStorage.getItem('rent-notif')||''}catch(e){}
- if(!force&&last===key)return;
- try{localStorage.setItem('rent-notif',key)}catch(e){}
- const late=al.filter(x=>x.st==='متأخرة'),when=x=>x.left===0?'اليوم':x.left===1?'غداً':'بعد '+x.left+' أيام';
- const lines=al.sort((a,b)=>a.left-b.left).slice(0,5).map(x=>x.tenant+' ('+x.code+') '+(x.st==='متأخرة'?'متأخرة':when(x))+' - '+nf(x.val-x.part)+' دينار');
- notify('إيجارات: '+late.length+' متأخرة، '+(al.length-late.length)+' مستحقة قريباً',lines.join('\n')+(al.length>5?'\nوغيرها...':''))}
+ let sent={};try{sent=JSON.parse(localStorage.getItem('rent-notif2')||'{}')}catch(e){}
+ const kf=x=>x.code+'|'+x.next+'|'+x.st+'|'+today();Object.keys(sent).forEach(k=>{if(!k.endsWith('|'+today()))delete sent[k]});const fresh=force?al:al.filter(x=>!sent[kf(x)]);
+ if(!fresh.length)return;
+ al.forEach(x=>sent[kf(x)]=1);try{localStorage.setItem('rent-notif2',JSON.stringify(sent))}catch(e){}
+ const late=fresh.filter(x=>x.st==='متأخرة'),when=x=>x.left===0?'اليوم':x.left===1?'غداً':'بعد '+x.left+' أيام';
+ const lines=fresh.sort((a,b)=>a.left-b.left).slice(0,5).map(x=>x.tenant+' ('+x.code+') '+(x.st==='متأخرة'?'متأخرة':when(x))+' - '+nf(x.val-x.part)+' دينار');
+ notify('إيجارات: '+late.length+' متأخرة، '+(fresh.length-late.length)+' مستحقة قريباً',lines.join('\n')+(fresh.length>5?'\nوغيرها...':''))}
 setTimeout(checkAlerts,2500);setInterval(checkAlerts,60000);
+try{if(localStorage.getItem('rent-navoff'))document.body.classList.add('navoff')}catch(e){}
 async function exportTenant(code){
  if(!DL||!window.ExcelJS)return toast('التصدير غير متاح هنا');
  const x=all().find(c=>c.code===code);if(!x)return;
