@@ -143,6 +143,8 @@ header nav{justify-content:center}
 <dialog id="lg"></dialog>
 <div id="toast" hidden></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const KEY='rent-v2';
@@ -241,7 +243,7 @@ function pay(){
  const ci=c=>S.contracts.find(x=>x.code===c)||{};
  return`<h2>تسجيل دفعة</h2><form class="form" id="pf" onsubmit="return false"><div><label>رمز الشقة</label><select name="code">${opts(S.contracts.map(x=>x.code),'')}</select></div><div><label>تاريخ القبض</label><input type="date" name="date" value="${today()}"></div><div><label>المبلغ المقبوض</label><input type="number" inputmode="decimal" name="amount" min="0" step="any"></div><div><label>طريقة القبض</label><select name="method">${opts(S.lists.methods,'')}</select></div><div><label>ملاحظات</label><input name="note"></div><button class="b" data-addpay>تسجيل</button></form><p class="note" id="perr" style="color:var(--bad)"></p>
  <h2>الدفعات المقبوضة <span class="row" style="margin:0;align-items:center"><select style="width:160px" data-pf>${opts(S.contracts.map(x=>x.code),pf).replace('>اختر<','>كل الشقق<')}</select><span class="pill s-سارية">الإجمالي ${nf(tot)} · ${list.length} دفعة</span></span></h2>
- <div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>المالك</th><th>المستأجر</th><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th><th></th></tr>${list.map(x=>{const c=ci(x.code);return`<tr><td><b>${esc(x.code)}</b></td><td>${esc(c.building)}</td><td>${esc(c.owner)}</td><td>${esc(c.tenant)}</td><td>${fd(x.date)}</td><td>${nf(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.note)}</td><td><button class="b sec" data-wr="${x.i}">وصل واتساب</button> <button class="b del" data-delp="${x.i}">حذف</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">لا توجد دفعات</td></tr>'}</table></div><p class="note">سجّل كل مبلغ في سطر مستقل. الدفعة الجزئية تبقى على نفس التاريخ حتى يكتمل المبلغ.</p>`}
+ <div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>المالك</th><th>المستأجر</th><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th><th></th></tr>${list.map(x=>{const c=ci(x.code);return`<tr><td><b>${esc(x.code)}</b></td><td>${esc(c.building)}</td><td>${esc(c.owner)}</td><td>${esc(c.tenant)}</td><td>${fd(x.date)}</td><td>${nf(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.note)}</td><td><button class="b" data-wp="${x.i}">وصل PDF</button> <button class="b sec" data-wr="${x.i}">رسالة واتساب</button> <button class="b del" data-delp="${x.i}">حذف</button></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">لا توجد دفعات</td></tr>'}</table></div><p class="note">سجّل كل مبلغ في سطر مستقل. الدفعة الجزئية تبقى على نفس التاريخ حتى يكتمل المبلغ.</p>`}
 
 function own(){
  const o=S.owner||S.lists.owners[0]||'',a=all().filter(x=>x.owner===o);
@@ -277,6 +279,9 @@ document.addEventListener('click',e=>{
  if(d.xt){exportTenant(d.xt);return}
  if(d.wr!==undefined){sendReceipt(+d.wr);if($('#dlg').open)$('#dlg').close();return}
  if(d.wm){sendRemind(d.wm);return}
+ if(d.wp!==undefined){sendReceiptPdf(+d.wp);return}
+ if(d.wshare!==undefined){shareRP();return}
+ if(d.wdl!==undefined){if(RP)dlBlob(RP.blob,RP.name);return}
  if(d.wsave!==undefined){S.cc=($('#cc').value||'962').replace(/\D/g,'');S.tplR=$('#tr').value;S.tplM=$('#tm').value;save();toast('تم الحفظ');return}
  if(d.wreset!==undefined){delete S.tplR;delete S.tplM;save();render();return}
  if(d.navt!==undefined){document.body.classList.toggle('navoff');try{localStorage.setItem('rent-navoff',document.body.classList.contains('navoff')?'1':'')}catch(x){}return}
@@ -316,8 +321,38 @@ function sendReceipt(i){const p=S.payments[i];if(!p)return;const c=all().find(x=
 function sendRemind(code){const c=all().find(x=>x.code===code);if(!c)return;
  const w=c.left===0?'اليوم':c.left===1?'غداً':c.left>1?'بعد '+c.left+' أيام':'متأخرة منذ '+Math.abs(c.left)+' يوم';
  waOpen(c,fill(S.tplM||TPL_M,{name:c.tenant,building:c.building,flat:c.flat,code:c.code,due:nf(c.val-c.part),next:fd(c.next),when:w}))}
+let RP=null;
+function dlBlob(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
+function receiptHTML(c,p){
+ const row=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e3e0d8"><span style="color:#6b7385">${a}</span><b>${esc(b)}</b></div>`;
+ return `<div style="background:#fff"><div style="background:#1b2a4a;color:#fff;padding:18px 22px;border-bottom:5px solid #f5a623;text-align:center"><div style="font-size:22px;font-weight:700">وصل استلام دفعة إيجار</div><div style="font-size:13px;opacity:.8;margin-top:4px">رقم الوصل: ${esc(c.code)}-${p.date.replace(/-/g,'')}</div></div>
+ <div style="padding:8px 22px 0">${row('التاريخ',fd(p.date))}${row('المستأجر',c.tenant)}${row('العمارة / الشقة',c.building+' - '+c.flat)}${row('المالك',c.owner)}${row('طريقة القبض',p.method||'-')}${p.note?row('ملاحظات',p.note):''}</div>
+ <div style="margin:14px 22px;padding:14px;background:#e2f3e9;border-radius:10px;text-align:center"><div style="color:#6b7385;font-size:13px">المبلغ المقبوض</div><div style="font-size:30px;font-weight:700;color:#2e9e5b">${nf(p.amount)} دينار</div></div>
+ <div style="padding:0 22px">${row('المتبقي من الدفعة الحالية',nf(c.part?c.val-c.part:0)+' دينار')}${c.next?row('موعد الدفعة القادمة',fd(c.next)):''}</div>
+ <div style="display:flex;justify-content:space-between;padding:26px 22px 20px;color:#6b7385;font-size:13px"><span>توقيع المستلم: ____________</span><span>شكراً لكم</span></div></div>`}
+async function sendReceiptPdf(i){
+ const p=S.payments[i];if(!p)return;const c=all().find(x=>x.code===p.code);if(!c)return;
+ if(!window.jspdf||!window.html2canvas)return toast('مكتبة PDF لم تُحمَّل، تحقق من الاتصال');
+ toast('جارٍ تجهيز الوصل...');
+ const d=document.createElement('div');d.id='rcpt-tmp';
+ d.style.cssText='position:fixed;left:-9999px;top:0;width:560px;background:#fff;color:#1b2a4a;direction:rtl;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:15px;line-height:1.6';
+ d.innerHTML=receiptHTML(c,p);document.body.appendChild(d);
+ try{
+  await document.fonts.ready;
+  const cv=await html2canvas(d,{scale:2,backgroundColor:'#ffffff',onclone:doc=>{const e=doc.getElementById('rcpt-tmp');e.style.left='0';e.style.top='0'}});
+  const img=cv.toDataURL('image/jpeg',0.92),w=128,h=cv.height/cv.width*w;
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:[148,h+20]});pdf.addImage(img,'JPEG',10,10,w,h);
+  const blob=pdf.output('blob'),name='receipt-'+c.code+'-'+p.date+'.pdf';
+  RP={blob,name,c,file:new File([blob],name,{type:'application/pdf'}),text:fill(S.tplR||TPL_R,{name:c.tenant,building:c.building,flat:c.flat,code:c.code,amount:nf(p.amount),date:fd(p.date),method:p.method||'',remaining:nf(c.part?c.val-c.part:0),next:fd(c.next)})};
+  $('#dlg').innerHTML=`<h2 style="margin-top:0">الوصل جاهز 📄</h2><img src="${img}" alt="الوصل" style="width:100%;border:1px solid var(--line);border-radius:8px"><div class="row"><button class="b" data-wshare>مشاركة عبر واتساب</button><button class="b sec" data-wdl>تنزيل PDF</button><button class="b sec" data-close>إغلاق</button></div><p class="note">في نافذة المشاركة اختر واتساب ثم محادثة المستأجر${c.phone?' ('+esc(c.phone)+')':''}.</p>`;
+  if(!$('#dlg').open)$('#dlg').showModal();
+ }catch(e){toast('تعذّر تجهيز الوصل')}
+ finally{d.remove()}}
+function shareRP(){if(!RP)return;
+ if(navigator.canShare&&navigator.canShare({files:[RP.file]})){navigator.share({files:[RP.file],text:RP.text}).catch(()=>{});return}
+ dlBlob(RP.blob,RP.name);toast('تم تنزيل الوصل، أرفقه في محادثة واتساب');waOpen(RP.c,RP.text)}
 function askReceipt(i){const p=S.payments[i],c=S.contracts.find(x=>x.code===p.code)||{};
- $('#dlg').innerHTML=`<h2 style="margin-top:0">تم تسجيل الدفعة ✅</h2><p>${nf(p.amount)} دينار من ${esc(c.tenant||p.code)}</p><div class="row"><button class="b" data-wr="${i}" ${c.phone?'':'disabled'}>إرسال الوصل عبر واتساب</button><button class="b sec" data-close>إغلاق</button></div>${c.phone?'':'<p class="note">لا يوجد رقم هاتف لهذا المستأجر.</p>'}`;$('#dlg').showModal()}
+ $('#dlg').innerHTML=`<h2 style="margin-top:0">تم تسجيل الدفعة ✅</h2><p>${nf(p.amount)} دينار من ${esc(c.tenant||p.code)}</p><div class="row"><button class="b" data-wp="${i}">وصل PDF للمستأجر</button><button class="b sec" data-wr="${i}" ${c.phone?'':'disabled'}>رسالة نصية فقط</button><button class="b sec" data-close>إغلاق</button></div>${c.phone?'':'<p class="note">لا يوجد رقم هاتف لهذا المستأجر.</p>'}`;$('#dlg').showModal()}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4500)}
 DL={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}};
 if(window.ExcelJS)render();
