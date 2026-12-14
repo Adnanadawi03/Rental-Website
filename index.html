@@ -151,10 +151,11 @@ const KEY='rent-v2';
 const TPL_R=`السلام عليكم {name}،
 وصل استلام دفعة إيجار
 الشقة: {building} - {flat}
-المبلغ المقبوض: {amount} دينار
+المبلغ المقبوض: {amount} دينار ({months})
+الأشهر المسددة: {covered}
+المتبقي عليه حتى تاريخه: {owed} دينار
 التاريخ: {date}
 طريقة القبض: {method}
-المتبقي من الدفعة الحالية: {remaining} دينار
 موعد الدفعة القادمة: {next}
 شكراً لكم.`;
 const TPL_M=`السلام عليكم {name}،
@@ -174,15 +175,21 @@ const nf=n=>Number(n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const U=i=>{const[a,b,c]=i.split('-').map(Number);return Date.UTC(a,b-1,c)};
 const days=(a,b)=>Math.round((U(a)-U(b))/864e5);
 function addM(i,n){const[y,m,d]=i.split('-').map(Number);const t=new Date(y,m-1+n,1);const l=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();return t.getFullYear()+'-'+p(t.getMonth()+1)+'-'+p(Math.min(d,l))}
+function ledgerAt(c,asOf,paid){
+ const rent=+c.rent,cy=+c.cycle;if(!rent||!cy||!c.firstDue)return null;
+ let dc=0;while(dc<600&&addM(c.firstDue,dc*cy)<=asOf)dc++;
+ const due=dc*cy,n=Math.min(Math.max(due,Math.ceil(paid/rent-1e-9)),600),rows=[];
+ for(let m=0;m<n;m++){const pm=Math.max(0,Math.min(rent,paid-m*rent));rows.push({m,date:addM(c.firstDue,m),due:m<due,paid:pm,left:rent-pm})}
+ return {rent,due,rows,owed:Math.max(0,due*rent-paid),advance:Math.max(0,paid-due*rent)}}
 function calc(c){
- const o={...c,val:0,rec:0,cnt:0,part:0,next:'',left:null,st:'فارغة',cst:'غير محدد',yr:0};
+ const o={...c,val:0,rec:0,cnt:0,part:0,next:'',left:null,st:'فارغة',cst:'غير محدد',yr:0,owed:0,adv:0,mpaid:0};
  const pay=S.payments.filter(x=>x.code===c.code);
  o.yr=pay.filter(x=>x.date.startsWith(S.year)).reduce((s,x)=>s+ +x.amount,0);
  if(!c.tenant)return o;
  o.val=(+c.rent||0)*(+c.cycle||0);
  o.rec=pay.filter(x=>!c.start||x.date>=c.start).reduce((s,x)=>s+ +x.amount,0);
  if(!c.cycle||!c.rent||!c.firstDue){o.st='ناقص بيانات';}
- else{o.cnt=Math.floor(o.rec/o.val+1e-9);o.part=o.rec-o.cnt*o.val;o.next=addM(c.firstDue,c.cycle*o.cnt);o.left=days(o.next,today());
+ else{o.cnt=Math.floor(o.rec/o.val+1e-9);o.part=o.rec-o.cnt*o.val;o.next=addM(c.firstDue,c.cycle*o.cnt);o.left=days(o.next,today());const LG=ledgerAt(c,today(),o.rec);o.owed=LG.owed;o.adv=LG.advance;o.mpaid=o.rec/(+c.rent);
   o.st=o.left<0?'متأخرة':o.left<=S.alertPay?'مستحقة قريباً':'سارية'}
  if(c.end){const d=days(c.end,today());o.cst=d<0?'منتهي':d<=S.alertContract?'ينتهي قريباً':'ساري'}
  return o};
@@ -205,23 +212,23 @@ function mobilize(){
    [...r.cells].forEach((c,j)=>{if(!c.hasAttribute('colspan'))c.dataset.l=h[j]||''})})})}
 function dash(){
  const a=all(),rented=a.filter(x=>x.tenant),late=a.filter(x=>x.st==='متأخرة'),soon=a.filter(x=>x.st==='مستحقة قريباً');
- const lateAmt=late.reduce((s,x)=>s+(x.val-x.part),0),soonAmt=soon.reduce((s,x)=>s+(x.val-x.part),0);
+ const lateAmt=late.reduce((s,x)=>s+x.owed,0),soonAmt=soon.reduce((s,x)=>s+(x.val-x.part),0);
  const rentM=rented.reduce((s,x)=>s+(+x.rent||0),0),yr=S.payments.filter(x=>x.date.startsWith(S.year)).reduce((s,x)=>s+ +x.amount,0);
  const m=Array(12).fill(0);S.payments.filter(x=>x.date.startsWith(S.year)).forEach(x=>m[+x.date.slice(5,7)-1]+=+x.amount);const mx=Math.max(...m,1);
  const up=rented.filter(x=>x.next).sort((x,y)=>x.left-y.left).slice(0,10);
- const owners=S.lists.owners.slice(0,10).map(n=>{const f=a.filter(x=>x.owner===n),r=f.filter(x=>x.tenant);return`<tr><td>${esc(n)}</td><td>${f.length}</td><td>${r.length}</td><td>${f.length-r.length}</td><td>${nf(r.reduce((s,x)=>s+(+x.rent||0),0))}</td><td>${nf(f.reduce((s,x)=>s+x.yr,0))}</td></tr>`}).join('');
+ const owners=S.lists.owners.slice(0,10).map(n=>{const f=a.filter(x=>x.owner===n),r=f.filter(x=>x.tenant);return`<tr><td>${esc(n)}</td><td>${f.length}</td><td>${r.length}</td><td>${f.length-r.length}</td><td>${nf(r.reduce((s,x)=>s+(+x.rent||0),0))}</td><td>${nf(r.reduce((s,x)=>s+(+x.rent||0),0)*12)}</td><td>${nf(f.reduce((s,x)=>s+x.yr,0))}</td></tr>`}).join('');
  if(!S.contracts.length)return`<div class="empty card"><p><b style="font-size:18px">ابدأ بإضافة العمارات والملاك ثم الشقق</b></p><p>١) من «الإعدادات» أضف العمارات والملاك. ٢) من «العقود» أضف شقة. ٣) سجّل الدفعات من «سجل الدفعات».</p><div class="row" style="justify-content:center"><button class="b" data-go="set">فتح الإعدادات</button><button class="b sec" data-demo>تحميل بيانات تجريبية</button></div></div>`;
  return`${late.length?`<div class="banner bad">تنبيه: ${late.length} دفعة متأخرة بقيمة ${nf(lateAmt)} دينار</div>`:`<div class="banner ok">لا توجد دفعات متأخرة</div>`}
  <div class="row" style="margin:0 0 12px;align-items:center"><label>السنة المعروضة</label><select style="width:100px" data-year>${yearOpts()}</select></div>
- <div class="cards"><div class="card"><small>إجمالي الشقق</small><b>${a.length}</b></div><div class="card g"><small>المؤجرة</small><b>${rented.length}</b></div><div class="card"><small>الفارغة</small><b>${a.length-rented.length}</b></div><div class="card a"><small>نسبة الإشغال</small><b>${a.length?Math.round(rented.length/a.length*100):0}%</b></div><div class="card"><small>الإيجار الشهري (دينار)</small><b>${nf(rentM)}</b></div><div class="card g"><small>المقبوض خلال ${S.year}</small><b>${nf(yr)}</b></div></div>
+ <div class="cards"><div class="card"><small>إجمالي الشقق</small><b>${a.length}</b></div><div class="card g"><small>المؤجرة</small><b>${rented.length}</b></div><div class="card"><small>الفارغة</small><b>${a.length-rented.length}</b></div><div class="card a"><small>نسبة الإشغال</small><b>${a.length?Math.round(rented.length/a.length*100):0}%</b></div><div class="card"><small>الإيجار الشهري (دينار)</small><b>${nf(rentM)}</b></div><div class="card a"><small>الإيجار السنوي (دينار)</small><b>${nf(rentM*12)}</b><small>الشهري × 12</small></div><div class="card g"><small>المقبوض خلال ${S.year}</small><b>${nf(yr)}</b></div></div>
  <div class="cards"><div class="card r"><small>متأخرات (دينار)</small><b>${nf(lateAmt)}</b><small>${late.length} دفعة</small></div><div class="card o"><small>مستحقة قريباً (دينار)</small><b>${nf(soonAmt)}</b><small>${soon.length} دفعة</small></div><div class="card o"><small>عقود تنتهي قريباً</small><b>${a.filter(x=>x.cst==='ينتهي قريباً').length}</b></div><div class="card r"><small>عقود منتهية</small><b>${a.filter(x=>x.cst==='منتهي').length}</b></div></div>
  <h2>الدفعات القادمة (أقرب 10)</h2><div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المستأجر</th><th>الهاتف</th><th>التاريخ</th><th>القيمة</th><th>الأيام</th><th>الحالة</th></tr>${up.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.tenant)}</td><td>${esc(x.phone)}</td><td>${fd(x.next)}</td><td>${nf(x.val-x.part)}</td><td>${x.left}</td><td>${pill(x.st)}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">لا توجد دفعات مجدولة</td></tr>'}</table></div>
  <h2>التحصيل الشهري ${S.year}</h2><div class="bars">${m.map((v,i)=>`<div title="${nf(v)}"><span>${v?nf(v):''}</span><i style="height:${v/mx*100}px"></i><span>${i+1}</span></div>`).join('')}</div>
- <h2>ملخص الملاك</h2><div class="tw"><table><tr><th>المالك</th><th>الشقق</th><th>المؤجرة</th><th>الفارغة</th><th>الإيجار الشهري</th><th>المقبوض ${S.year}</th></tr>${owners||'<tr><td colspan="6" class="empty">أضف ملاكاً من الإعدادات</td></tr>'}</table></div>`}
+ <h2>ملخص الملاك</h2><div class="tw"><table><tr><th>المالك</th><th>الشقق</th><th>المؤجرة</th><th>الفارغة</th><th>الإيجار الشهري</th><th>الإيجار السنوي</th><th>المقبوض ${S.year}</th></tr>${owners||'<tr><td colspan="7" class="empty">أضف ملاكاً من الإعدادات</td></tr>'}</table></div>`}
 
 function con(){
  const a=all();
- return`<h2>العقود <button class="b" data-edit="">+ إضافة شقة</button></h2><div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المالك</th><th>المستأجر</th><th>الدورة</th><th>الإيجار</th><th>نهاية العقد</th><th>المقبوض</th><th>الدفعة القادمة</th><th>حالة الدفعة</th><th>حالة العقد</th><th></th></tr>${a.map(x=>`<tr class="click" data-edit="${esc(x.code)}"><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.owner)}</td><td>${esc(x.tenant)}</td><td>${x.cycle||''}</td><td>${x.rent||''}</td><td>${fd(x.end)}</td><td>${nf(x.rec)}</td><td>${fd(x.next)}</td><td>${pill(x.st)}</td><td>${pill(x.cst)}</td><td>${x.tenant&&x.phone?`<button class="b sec" data-wm="${esc(x.code)}">تذكير واتساب</button> `:''}${DL&&x.tenant?`<button class="b sec" data-xt="${esc(x.code)}">تصدير Excel</button>`:''}</td></tr>`).join('')||'<tr><td colspan="13" class="empty">لا توجد شقق بعد. اضغط «إضافة شقة».</td></tr>'}</table></div><p class="note">اضغط على أي سطر لتعديل الشقة أو تغيير المستأجر أو حذفها. عند تغيير المستأجر أو الإيجار اكتب بداية عقد جديدة وتاريخ أول دفعة مستحقة.</p>`}
+ return`<h2>العقود <button class="b" data-edit="">+ إضافة شقة</button></h2><div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المالك</th><th>المستأجر</th><th>الدورة</th><th>الإيجار</th><th>سنوياً</th><th>نهاية العقد</th><th>المقبوض</th><th>عليه</th><th>الدفعة القادمة</th><th>حالة الدفعة</th><th>حالة العقد</th><th></th></tr>${a.map(x=>`<tr class="click" data-edit="${esc(x.code)}"><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.owner)}</td><td>${esc(x.tenant)}</td><td>${x.cycle||''}</td><td>${x.rent||''}</td><td>${x.rent?nf(x.rent*12):''}</td><td>${fd(x.end)}</td><td>${nf(x.rec)}</td><td style="${x.owed>0?'color:var(--bad);font-weight:700':''}">${x.owed>0?nf(x.owed):''}</td><td>${fd(x.next)}</td><td>${pill(x.st)}</td><td>${pill(x.cst)}</td><td>${x.tenant&&x.phone?`<button class="b sec" data-wm="${esc(x.code)}">تذكير واتساب</button> `:''}${DL&&x.tenant?`<button class="b sec" data-xt="${esc(x.code)}">تصدير Excel</button>`:''}</td></tr>`).join('')||'<tr><td colspan="15" class="empty">لا توجد شقق بعد. اضغط «إضافة شقة».</td></tr>'}</table></div><p class="note">اضغط على أي سطر لتعديل الشقة أو تغيير المستأجر أو حذفها. عند تغيير المستأجر أو الإيجار اكتب بداية عقد جديدة وتاريخ أول دفعة مستحقة.</p>`}
 
 function openEdit(code){
  const c=S.contracts.find(x=>x.code===code)||{code:'',building:'',owner:'',flat:'',tenant:'',phone:'',cycle:'',start:'',end:'',rent:'',firstDue:''};
@@ -249,8 +256,8 @@ function own(){
  const o=S.owner||S.lists.owners[0]||'',a=all().filter(x=>x.owner===o);
  const pays=S.payments.filter(x=>x.date.startsWith(S.year)&&S.contracts.find(c=>c.code===x.code&&c.owner===o));
  return`<div class="noprint form" style="margin-bottom:14px"><div><label>المالك</label><select data-owner>${opts(S.lists.owners,o).replace('<option value="">اختر</option>','')}</select></div><div><label>السنة</label><select data-year>${yearOpts()}</select></div></div>
- <div class="cards"><div class="card"><small>عدد الشقق</small><b>${a.length}</b></div><div class="card"><small>الإيجار الشهري</small><b>${nf(a.filter(x=>x.tenant).reduce((s,x)=>s+(+x.rent||0),0))}</b></div><div class="card g"><small>المقبوض خلال ${S.year}</small><b>${nf(pays.reduce((s,x)=>s+ +x.amount,0))}</b></div></div>
- <h2>أولاً: شقق ${esc(o)}</h2><div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المستأجر</th><th>الإيجار</th><th>قيمة الدفعة</th><th>المقبوض ${S.year}</th><th>الدفعة القادمة</th><th>الحالة</th></tr>${a.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.tenant)}</td><td>${x.tenant?x.rent:''}</td><td>${x.val||''}</td><td>${nf(x.yr)}</td><td>${fd(x.next)}</td><td>${pill(x.st)}</td></tr>`).join('')||'<tr><td colspan="9" class="empty">لا توجد شقق لهذا المالك</td></tr>'}</table></div>
+ <div class="cards"><div class="card"><small>عدد الشقق</small><b>${a.length}</b></div><div class="card"><small>الإيجار الشهري</small><b>${nf(a.filter(x=>x.tenant).reduce((s,x)=>s+(+x.rent||0),0))}</b></div><div class="card a"><small>الإيجار السنوي</small><b>${nf(a.filter(x=>x.tenant).reduce((s,x)=>s+(+x.rent||0),0)*12)}</b></div><div class="card g"><small>المقبوض خلال ${S.year}</small><b>${nf(pays.reduce((s,x)=>s+ +x.amount,0))}</b></div></div>
+ <h2>أولاً: شقق ${esc(o)}</h2><div class="tw"><table><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المستأجر</th><th>الإيجار</th><th>سنوياً</th><th>قيمة الدفعة</th><th>المقبوض ${S.year}</th><th>الدفعة القادمة</th><th>الحالة</th></tr>${a.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.tenant)}</td><td>${x.tenant?x.rent:''}</td><td>${x.tenant&&x.rent?nf(x.rent*12):''}</td><td>${x.val||''}</td><td>${nf(x.yr)}</td><td>${fd(x.next)}</td><td>${pill(x.st)}</td></tr>`).join('')||'<tr><td colspan="10" class="empty">لا توجد شقق لهذا المالك</td></tr>'}</table></div>
  <h2>ثانياً: الدفعات المقبوضة خلال ${S.year}</h2><div class="tw"><table><tr><th>الرمز</th><th>التاريخ</th><th>المبلغ</th><th>الطريقة</th><th>ملاحظات</th></tr>${pays.map(x=>`<tr><td><b>${esc(x.code)}</b></td><td>${fd(x.date)}</td><td>${nf(x.amount)}</td><td>${esc(x.method)}</td><td>${esc(x.note)}</td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد دفعات</td></tr>'}</table></div>
  <p class="note">المبالغ هي الإيجارات المقبوضة كاملة، دون عمولة إدارة أو مصاريف.</p>`}
 
@@ -259,7 +266,7 @@ function set(){
  return`<h2>القوائم</h2>${Object.keys(LN).map(k=>`<div class="card" style="margin-bottom:10px"><b>${LN[k]}</b><div class="chips">${S.lists[k].map((v,i)=>`<span class="chip">${esc(v)}<button data-rml="${k}:${i}" aria-label="حذف">×</button></span>`).join('')||'<span class="note">فارغة</span>'}</div><div class="row" style="margin:0"><input style="max-width:240px" id="add-${k}" placeholder="أضف اسماً"><button class="b" data-addl="${k}">إضافة</button></div></div>`).join('')}
  <p class="note">إذا غيّرت اسم مالك أو عمارة، غيّره كذلك في العقود التي تستخدمه.</p>
  <h2>التنبيهات</h2><div class="form"><div><label>أيام التذكير اليومي قبل موعد الدفعة</label><input type="number" inputmode="numeric" id="ap" value="${S.alertPay}"></div><div><label>أيام التنبيه قبل انتهاء العقد</label><input type="number" inputmode="numeric" id="ac" value="${S.alertContract}"></div><button class="b" data-alerts>حفظ</button></div>
- <h2>رسائل واتساب</h2><div class="card" style="margin-bottom:10px"><label>رمز الدولة (يحلّ مكان الصفر الأول من رقم المستأجر)</label><input id="cc" inputmode="numeric" style="max-width:120px" value="${esc(S.cc||'962')}"><label style="margin-top:8px">نص الوصل</label><textarea id="tr" rows="8">${esc(S.tplR||TPL_R)}</textarea><label style="margin-top:8px">نص التذكير</label><textarea id="tm" rows="6">${esc(S.tplM||TPL_M)}</textarea><p class="note">المتغيرات: {name} {building} {flat} {code} {amount} {date} {method} {remaining} {next} {due} {when}</p><div class="row" style="margin:0"><button class="b" data-wsave>حفظ</button><button class="b sec" data-wreset>استرجاع الافتراضي</button></div></div>
+ <h2>رسائل واتساب</h2><div class="card" style="margin-bottom:10px"><label>رمز الدولة (يحلّ مكان الصفر الأول من رقم المستأجر)</label><input id="cc" inputmode="numeric" style="max-width:120px" value="${esc(S.cc||'962')}"><label style="margin-top:8px">نص الوصل</label><textarea id="tr" rows="8">${esc(S.tplR||TPL_R)}</textarea><label style="margin-top:8px">نص التذكير</label><textarea id="tm" rows="6">${esc(S.tplM||TPL_M)}</textarea><p class="note">المتغيرات: {name} {building} {flat} {code} {amount} {months} {covered} {owed} {advance} {date} {method} {next} {due} {when}</p><div class="row" style="margin:0"><button class="b" data-wsave>حفظ</button><button class="b sec" data-wreset>استرجاع الافتراضي</button></div></div>
  <h2>إشعارات المتصفح</h2><div class="card" style="margin-bottom:10px">${'Notification' in window?`<p style="margin:0 0 8px">الحالة: <b>${Notification.permission==='granted'?'مفعّلة':Notification.permission==='denied'?'محظورة من إعدادات المتصفح':'غير مفعّلة'}</b></p><div class="row" style="margin:0"><button class="b" data-notif>تفعيل الإشعارات</button><button class="b sec" data-ntest>تجربة إشعار</button></div>`:'<p style="margin:0">هذا المتصفح لا يدعم الإشعارات.</p>'}<p class="note" style="margin-bottom:0">هذه الإشعارات تظهر عند فتح الموقع فقط. لإشعارات تصل والتطبيق مسكّر استخدم بطاقة «إشعارات الجوال» أدناه.</p></div>
  <h2>نسخة احتياطية</h2><p class="note">البيانات محفوظة في هذا المتصفح، وفي السحابة إذا سجّلت الدخول. انسخ النص أدناه واحتفظ به كنسخة احتياطية، وللاستعادة الصق نسخة قديمة هنا واضغط استعادة.</p><textarea id="bk" rows="5" style="direction:ltr;font-size:12px">${esc(JSON.stringify(S))}</textarea><div class="row"><button class="b" data-restore>استعادة من النص</button><button class="b sec" data-demo>تحميل بيانات تجريبية</button><button class="b del" data-reset>مسح كل البيانات</button></div><p class="note" id="bmsg"></p>`}
 
@@ -316,34 +323,57 @@ let DL=null;
 function waNum(ph){let d=String(ph||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);else if(d.startsWith('0'))d=(S.cc||'962')+d.slice(1);return d}
 const fill=(t,o)=>t.replace(/\{(\w+)\}/g,(m,k)=>o[k]??m);
 function waOpen(c,text){const n=waNum(c.phone);if(!n){toast('لا يوجد رقم هاتف لهذا المستأجر');return}window.open('https://wa.me/'+n+'?text='+encodeURIComponent(text),'_blank')}
-function sendReceipt(i){const p=S.payments[i];if(!p)return;const c=all().find(x=>x.code===p.code);if(!c)return;
- waOpen(c,fill(S.tplR||TPL_R,{name:c.tenant,building:c.building,flat:c.flat,code:c.code,amount:nf(p.amount),date:fd(p.date),method:p.method||'',remaining:nf(c.part?c.val-c.part:0),next:fd(c.next)}))}
+function sendReceipt(i){const p=S.payments[i];if(!p)return;const c=all().find(x=>x.code===p.code);if(!c)return;waOpen(c,fill(S.tplR||TPL_R,rctx(c,i)))}
 function sendRemind(code){const c=all().find(x=>x.code===code);if(!c)return;
  const w=c.left===0?'اليوم':c.left===1?'غداً':c.left>1?'بعد '+c.left+' أيام':'متأخرة منذ '+Math.abs(c.left)+' يوم';
- waOpen(c,fill(S.tplM||TPL_M,{name:c.tenant,building:c.building,flat:c.flat,code:c.code,due:nf(c.val-c.part),next:fd(c.next),when:w}))}
+ waOpen(c,fill(S.tplM||TPL_M,{name:c.tenant,building:c.building,flat:c.flat,code:c.code,due:nf(c.owed>0?c.owed:c.val-c.part),next:fd(c.next),when:w}))}
 let RP=null;
 function dlBlob(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
-function receiptHTML(c,p){
- const row=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #e3e0d8"><span style="color:#6b7385">${a}</span><b>${esc(b)}</b></div>`;
+const MN=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const mlabel=d=>MN[+d.slice(5,7)-1]+' '+d.slice(0,4);
+function mword(n){const r=Math.round(n*100)/100;return r===1?'شهر واحد':r===2?'شهرين':Number.isInteger(r)&&r>=3&&r<=10?r+' أشهر':Number.isInteger(r)?r+' شهراً':nf(r)+' شهر'}
+function rinfo(c,i){
+ const p=S.payments[i],rent=+c.rent||0;
+ const list=S.payments.map((x,k)=>({...x,k})).filter(x=>x.code===c.code&&(!c.start||x.date>=c.start)).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.k-b.k);
+ let before=0;for(const x of list){if(x.k===i)break;before+=+x.amount}
+ const amount=+p.amount,after=before+amount,L=ledgerAt(c,p.date,after),covered=[];let partial=0;
+ if(L){const a0=Math.floor(before/rent+1e-9),b0=Math.floor(after/rent+1e-9);for(let m=a0;m<b0;m++)covered.push(mlabel(addM(c.firstDue,m)));partial=after-b0*rent}
+ return {p,rent,before,after,amount,L,covered,partial,months:rent?amount/rent:0}}
+function rctx(c,i){const R=rinfo(c,i),L=R.L,p=R.p;
+ return {name:c.tenant,building:c.building,flat:c.flat,code:c.code,amount:nf(p.amount),date:fd(p.date),method:p.method||'',months:R.rent?mword(R.months):'',covered:R.covered.length?R.covered.join('، '):'-',owed:nf(L?L.owed:0),advance:nf(L?L.advance:0),next:fd(c.next)}}
+function receiptHTML(c,i){
+ const R=rinfo(c,i),p=R.p,L=R.L,rent=R.rent;
+ const row=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e3e0d8"><span style="color:#6b7385">${a}</span><b>${esc(b)}</b></div>`;
+ let extra='';
+ if(L){
+  extra+=`<div style="color:#1b2a4a;margin-top:6px;font-size:15px;font-weight:700">يعادل ${mword(R.months)}</div><div style="color:#6b7385;font-size:12px">(${nf(R.amount)} ÷ ${nf(rent)} دينار إيجار شهري)</div>`;
+  if(R.covered.length)extra+=`<div style="margin-top:6px;font-size:13px">الأشهر المسددة بهذه الدفعة: <b>${R.covered.join('، ')}</b></div>`;
+  if(R.partial>0.009)extra+=`<div style="margin-top:4px;font-size:13px">دفعة جزئية ${nf(R.partial)} دينار على شهر ${mlabel(addM(c.firstDue,Math.floor(R.after/rent+1e-9)))}</div>`}
+ const MAX=12;let tbl='',sum='';
+ if(L&&L.rows.length){
+  const rows=L.rows.slice(-MAX),g='display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1.3fr;gap:4px;padding:6px 8px;text-align:center;font-size:13px;';
+  tbl=`<div style="padding:0 22px"><div style="font-weight:700;margin:14px 0 6px">كشف الأشهر${L.rows.length>MAX?' (آخر '+MAX+' شهراً)':''}</div><div style="${g}background:#1b2a4a;color:#fff;border-radius:6px 6px 0 0"><span>الشهر</span><span>المستحق</span><span>المدفوع</span><span>المتبقي</span><span>الحالة</span></div>${rows.map(r=>{const full=r.paid>=rent-1e-9,none=r.paid<=0,st=full?(r.due?'مدفوع':'مدفوع مقدماً'):none?'غير مدفوع':'جزئي',col=full?'#2e9e5b':none?'#d24545':'#e07b12';return`<div style="${g}border-bottom:1px solid #e3e0d8"><span>${mlabel(r.date)}</span><span>${nf(rent)}</span><span>${nf(r.paid)}</span><span>${nf(r.left)}</span><span style="color:${col};font-weight:700">${st}</span></div>`}).join('')}</div>`;
+  sum=`<div style="margin:14px 22px;padding:12px;border-radius:10px;text-align:center;background:${L.owed>0?'#f9dcdc':'#e2f3e9'}"><div style="color:#6b7385;font-size:12px">إجمالي المدفوع حتى تاريخه: ${nf(R.after)} دينار (${mword(R.after/rent)}) · المستحق حتى ${fd(p.date)}: ${nf(L.due*rent)} دينار (${mword(L.due)})</div><div style="font-size:22px;font-weight:700;margin-top:4px;color:${L.owed>0?'#d24545':'#2e9e5b'}">${L.owed>0?'المتبقي عليه: '+nf(L.owed)+' دينار':L.advance>0?'رصيد مقدَّم: '+nf(L.advance)+' دينار':'لا توجد متأخرات'}</div></div>`}
  return `<div style="background:#fff"><div style="background:#1b2a4a;color:#fff;padding:18px 22px;border-bottom:5px solid #f5a623;text-align:center"><div style="font-size:22px;font-weight:700">وصل استلام دفعة إيجار</div><div style="font-size:13px;opacity:.8;margin-top:4px">رقم الوصل: ${esc(c.code)}-${p.date.replace(/-/g,'')}</div></div>
  <div style="padding:8px 22px 0">${row('التاريخ',fd(p.date))}${row('المستأجر',c.tenant)}${row('العمارة / الشقة',c.building+' - '+c.flat)}${row('المالك',c.owner)}${row('طريقة القبض',p.method||'-')}${p.note?row('ملاحظات',p.note):''}</div>
- <div style="margin:14px 22px;padding:14px;background:#e2f3e9;border-radius:10px;text-align:center"><div style="color:#6b7385;font-size:13px">المبلغ المقبوض</div><div style="font-size:30px;font-weight:700;color:#2e9e5b">${nf(p.amount)} دينار</div></div>
- <div style="padding:0 22px">${row('المتبقي من الدفعة الحالية',nf(c.part?c.val-c.part:0)+' دينار')}${c.next?row('موعد الدفعة القادمة',fd(c.next)):''}</div>
- <div style="display:flex;justify-content:space-between;padding:26px 22px 20px;color:#6b7385;font-size:13px"><span>توقيع المستلم: ____________</span><span>شكراً لكم</span></div></div>`}
+ <div style="margin:14px 22px;padding:14px;background:#e2f3e9;border-radius:10px;text-align:center"><div style="color:#6b7385;font-size:13px">المبلغ المقبوض</div><div style="font-size:30px;font-weight:700;color:#2e9e5b">${nf(p.amount)} دينار</div>${extra}</div>
+ ${tbl}${sum}
+ <div style="padding:0 22px">${c.next?row('موعد الدفعة القادمة',fd(c.next)):''}</div>
+ <div style="display:flex;justify-content:space-between;padding:22px 22px 20px;color:#6b7385;font-size:13px"><span>توقيع المستلم: ____________</span><span>شكراً لكم</span></div></div>`}
 async function sendReceiptPdf(i){
  const p=S.payments[i];if(!p)return;const c=all().find(x=>x.code===p.code);if(!c)return;
  if(!window.jspdf||!window.html2canvas)return toast('مكتبة PDF لم تُحمَّل، تحقق من الاتصال');
  toast('جارٍ تجهيز الوصل...');
  const d=document.createElement('div');d.id='rcpt-tmp';
  d.style.cssText='position:fixed;left:-9999px;top:0;width:560px;background:#fff;color:#1b2a4a;direction:rtl;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:15px;line-height:1.6';
- d.innerHTML=receiptHTML(c,p);document.body.appendChild(d);
+ d.innerHTML=receiptHTML(c,i);document.body.appendChild(d);
  try{
   await document.fonts.ready;
   const cv=await html2canvas(d,{scale:2,backgroundColor:'#ffffff',onclone:doc=>{const e=doc.getElementById('rcpt-tmp');e.style.left='0';e.style.top='0'}});
   const img=cv.toDataURL('image/jpeg',0.92),w=128,h=cv.height/cv.width*w;
   const pdf=new window.jspdf.jsPDF({unit:'mm',format:[148,h+20]});pdf.addImage(img,'JPEG',10,10,w,h);
   const blob=pdf.output('blob'),name='receipt-'+c.code+'-'+p.date+'.pdf';
-  RP={blob,name,c,file:new File([blob],name,{type:'application/pdf'}),text:fill(S.tplR||TPL_R,{name:c.tenant,building:c.building,flat:c.flat,code:c.code,amount:nf(p.amount),date:fd(p.date),method:p.method||'',remaining:nf(c.part?c.val-c.part:0),next:fd(c.next)})};
+  RP={blob,name,c,file:new File([blob],name,{type:'application/pdf'}),text:fill(S.tplR||TPL_R,rctx(c,i))};
   $('#dlg').innerHTML=`<h2 style="margin-top:0">الوصل جاهز 📄</h2><img src="${img}" alt="الوصل" style="width:100%;border:1px solid var(--line);border-radius:8px"><div class="row"><button class="b" data-wshare>مشاركة عبر واتساب</button><button class="b sec" data-wdl>تنزيل PDF</button><button class="b sec" data-close>إغلاق</button></div><p class="note">في نافذة المشاركة اختر واتساب ثم محادثة المستأجر${c.phone?' ('+esc(c.phone)+')':''}.</p>`;
   if(!$('#dlg').open)$('#dlg').showModal();
  }catch(e){toast('تعذّر تجهيز الوصل')}
@@ -352,7 +382,7 @@ function shareRP(){if(!RP)return;
  if(navigator.canShare&&navigator.canShare({files:[RP.file]})){navigator.share({files:[RP.file],text:RP.text}).catch(()=>{});return}
  dlBlob(RP.blob,RP.name);toast('تم تنزيل الوصل، أرفقه في محادثة واتساب');waOpen(RP.c,RP.text)}
 function askReceipt(i){const p=S.payments[i],c=S.contracts.find(x=>x.code===p.code)||{};
- $('#dlg').innerHTML=`<h2 style="margin-top:0">تم تسجيل الدفعة ✅</h2><p>${nf(p.amount)} دينار من ${esc(c.tenant||p.code)}</p><div class="row"><button class="b" data-wp="${i}">وصل PDF للمستأجر</button><button class="b sec" data-wr="${i}" ${c.phone?'':'disabled'}>رسالة نصية فقط</button><button class="b sec" data-close>إغلاق</button></div>${c.phone?'':'<p class="note">لا يوجد رقم هاتف لهذا المستأجر.</p>'}`;$('#dlg').showModal()}
+ $('#dlg').innerHTML=`<h2 style="margin-top:0">تم تسجيل الدفعة ✅</h2><p>${nf(p.amount)} دينار${+c.rent?' ('+mword(p.amount/c.rent)+')':''} من ${esc(c.tenant||p.code)}</p><div class="row"><button class="b" data-wp="${i}">وصل PDF للمستأجر</button><button class="b sec" data-wr="${i}" ${c.phone?'':'disabled'}>رسالة نصية فقط</button><button class="b sec" data-close>إغلاق</button></div>${c.phone?'':'<p class="note">لا يوجد رقم هاتف لهذا المستأجر.</p>'}`;$('#dlg').showModal()}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4500)}
 DL={save:async({filename,data})=>{const u=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000)}};
 if(window.ExcelJS)render();
@@ -419,7 +449,7 @@ async function exportTenant(code){
  ws.columns=[16,20,16,18,16,16].map(w=>({width:w}));
  const bar=(t,fill,color,size,h)=>{const r=ws.addRow([t]);ws.mergeCells(r.number,1,r.number,6);const c=r.getCell(1);c.fill=sd(fill);c.font=F({bold:true,color:{argb:color},size});c.alignment={horizontal:'center',vertical:'middle'};r.height=h};
  bar('كشف حساب المستأجر: '+x.tenant,NAVY,WH,15,32);
- const info=[['رمز الشقة',x.code,'تاريخ الكشف',fd(today())],['العمارة',x.building,'رقم الشقة',x.flat],['المالك',x.owner,'هاتف المستأجر',x.phone],['الإيجار الشهري',+x.rent||'','دورة الدفع (أشهر)',+x.cycle||''],['بداية العقد',fd(x.start),'نهاية العقد',fd(x.end)],['قيمة الدفعة',x.val||'','المقبوض على العقد',x.rec],['الدفعة القادمة',fd(x.next),'المدفوع من الدفعة الحالية',x.part]];
+ const info=[['رمز الشقة',x.code,'تاريخ الكشف',fd(today())],['العمارة',x.building,'رقم الشقة',x.flat],['المالك',x.owner,'هاتف المستأجر',x.phone],['الإيجار الشهري',+x.rent||'','الإيجار السنوي',x.rent?x.rent*12:''],['دورة الدفع (أشهر)',+x.cycle||'','',''],['بداية العقد',fd(x.start),'نهاية العقد',fd(x.end)],['قيمة الدفعة',x.val||'','المقبوض على العقد',x.rec],['الدفعة القادمة',fd(x.next),'المدفوع من الدفعة الحالية',x.part],['المسدد (بالأشهر)',+x.rent?+(x.rec/x.rent).toFixed(2):'','المتبقي عليه',x.owed]];
  info.forEach(v=>{const r=ws.addRow([v[0],'',v[1],v[2],'',v[3]]);r.height=22;ws.mergeCells(r.number,1,r.number,2);ws.mergeCells(r.number,4,r.number,5);
   [1,3,4,6].forEach(k=>{const c=r.getCell(k);c.border=bd;c.alignment={horizontal:'center',vertical:'middle'};const lab=k===1||k===4;c.font=F({bold:lab,color:{argb:lab?NAVY:'FF000000'}});if(lab)c.fill=sd(ZEB);if(typeof c.value==='number')c.numFmt='#,##0.##'})});
  const sr=ws.addRow(['حالة الدفعة','',x.st,'حالة العقد','',x.cst]);sr.height=24;ws.mergeCells(sr.number,1,sr.number,2);ws.mergeCells(sr.number,4,sr.number,5);
