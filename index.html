@@ -148,6 +148,8 @@ header nav{justify-content:center}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const KEY='rent-v2';
+let admUntil=0,admFails=0,admBlock=0;const ADM_SALT='155c4891dc4470b61bdc01ffc5bff82c',ADM_HASH='1febdcea3db59d19cc844b65d04d023c8d7e68e7761c9260ecd77ed37945fd14';
+const admOk=()=>Date.now()<admUntil;
 const TPL_R=`السلام عليكم {name}،
 وصل استلام دفعة إيجار
 الشقة: {building} - {flat}
@@ -199,6 +201,7 @@ const opts=(a,v)=>`<option value="">اختر</option>`+a.map(x=>`<option ${Strin
 const yearOpts=()=>{let h='';for(let y=2024;y<=2035;y++)h+=`<option ${y==S.year?'selected':''}>${y}</option>`;return h};
 
 function render(){
+ if(tab==='set'&&!admOk())tab='dash';
  $('#nav').innerHTML=[['dash','📊','لوحة التحكم'],['con','📄','العقود'],['pay','💵','الدفعات'],['own','👤','كشف المالك'],['set','⚙️','الإعدادات']].map(([k,i,t])=>`<button class="${tab===k?'on':''}" data-tab="${k}"><i>${i}</i><span>${t}</span></button>`).join('');
  $('#app').innerHTML=({dash,con,pay,own,set})[tab]();
  mobilize();
@@ -263,7 +266,8 @@ function own(){
 
 const LN={buildings:'العمارات',owners:'الملاك',methods:'طرق القبض',cycles:'دورات الدفع (أشهر)'};
 function set(){
- return`<h2>القوائم</h2>${Object.keys(LN).map(k=>`<div class="card" style="margin-bottom:10px"><b>${LN[k]}</b><div class="chips">${S.lists[k].map((v,i)=>`<span class="chip">${esc(v)}<button data-rml="${k}:${i}" aria-label="حذف">×</button></span>`).join('')||'<span class="note">فارغة</span>'}</div><div class="row" style="margin:0"><input style="max-width:240px" id="add-${k}" placeholder="أضف اسماً"><button class="b" data-addl="${k}">إضافة</button></div></div>`).join('')}
+ return`<h2>حماية الإعدادات</h2><div class="card" style="margin-bottom:10px"><label>كلمة مرور جديدة للإعدادات (8 أحرف على الأقل)</label><input id="npw" type="password" autocomplete="new-password" style="max-width:260px"><div class="row" style="margin:8px 0 0"><button class="b" data-admsave>تغيير كلمة المرور</button><button class="b sec" data-admlock>قفل الإعدادات الآن</button></div><p class="note" id="amsg" style="margin-bottom:0">تُقفل الإعدادات تلقائياً بعد 10 دقائق من فتحها.</p></div>
+ <h2>القوائم</h2>${Object.keys(LN).map(k=>`<div class="card" style="margin-bottom:10px"><b>${LN[k]}</b><div class="chips">${S.lists[k].map((v,i)=>`<span class="chip">${esc(v)}<button data-rml="${k}:${i}" aria-label="حذف">×</button></span>`).join('')||'<span class="note">فارغة</span>'}</div><div class="row" style="margin:0"><input style="max-width:240px" id="add-${k}" placeholder="أضف اسماً"><button class="b" data-addl="${k}">إضافة</button></div></div>`).join('')}
  <p class="note">إذا غيّرت اسم مالك أو عمارة، غيّره كذلك في العقود التي تستخدمه.</p>
  <h2>التنبيهات</h2><div class="form"><div><label>أيام التذكير اليومي قبل موعد الدفعة</label><input type="number" inputmode="numeric" id="ap" value="${S.alertPay}"></div><div><label>أيام التنبيه قبل انتهاء العقد</label><input type="number" inputmode="numeric" id="ac" value="${S.alertContract}"></div><button class="b" data-alerts>حفظ</button></div>
  <h2>رسائل واتساب</h2><div class="card" style="margin-bottom:10px"><label>رمز الدولة (يحلّ مكان الصفر الأول من رقم المستأجر)</label><input id="cc" inputmode="numeric" style="max-width:120px" value="${esc(S.cc||'962')}"><label style="margin-top:8px">نص الوصل</label><textarea id="tr" rows="8">${esc(S.tplR||TPL_R)}</textarea><label style="margin-top:8px">نص التذكير</label><textarea id="tm" rows="6">${esc(S.tplM||TPL_M)}</textarea><p class="note">المتغيرات: {name} {building} {flat} {code} {amount} {months} {covered} {owed} {advance} {date} {method} {next} {due} {when}</p><div class="row" style="margin:0"><button class="b" data-wsave>حفظ</button><button class="b sec" data-wreset>استرجاع الافتراضي</button></div></div>
@@ -286,6 +290,9 @@ document.addEventListener('click',e=>{
  if(d.xt){exportTenant(d.xt);return}
  if(d.wr!==undefined){sendReceipt(+d.wr);if($('#dlg').open)$('#dlg').close();return}
  if(d.wm){sendRemind(d.wm);return}
+ if(d.admgo!==undefined){admGo();return}
+ if(d.admsave!==undefined){admSave();return}
+ if(d.admlock!==undefined){admUntil=0;tab='dash';render();return}
  if(d.wp!==undefined){sendReceiptPdf(+d.wp);return}
  if(d.wshare!==undefined){shareRP();return}
  if(d.wdl!==undefined){if(RP)dlBlob(RP.blob,RP.name);return}
@@ -296,8 +303,8 @@ document.addEventListener('click',e=>{
  if(d.ntest!==undefined){notify('تجربة التنبيه','هكذا ستظهر تنبيهات الإيجارات على جهازك');return}
  if(d.login){authGo(d.login);return}
  if(d.logout!==undefined){try{localStorage.removeItem(KEY)}catch(x){}S=JSON.parse(JSON.stringify(DEF));CL.sb.auth.signOut();return}
- if(d.tab){tab=d.tab;render();return}
- if(d.go){tab=d.go;render();return}
+ if(d.tab){if(d.tab==='set'&&!admOk()){askAdmin();return}tab=d.tab;render();return}
+ if(d.go){if(d.go==='set'&&!admOk()){askAdmin();return}tab=d.go;render();return}
  if(d.edit!==undefined){openEdit(d.edit);return}
  if(d.close!==undefined){$('#dlg').close();return}
  if(d.save!==undefined){saveC(d.save);return}
@@ -328,6 +335,24 @@ function sendRemind(code){const c=all().find(x=>x.code===code);if(!c)return;
  const w=c.left===0?'اليوم':c.left===1?'غداً':c.left>1?'بعد '+c.left+' أيام':'متأخرة منذ '+Math.abs(c.left)+' يوم';
  waOpen(c,fill(S.tplM||TPL_M,{name:c.tenant,building:c.building,flat:c.flat,code:c.code,due:nf(c.owed>0?c.owed:c.val-c.part),next:fd(c.next),when:w}))}
 let RP=null;
+async function pbk(pw,saltHex){const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+ const salt=Uint8Array.from(saltHex.match(/../g).map(x=>parseInt(x,16)));
+ const b=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt,iterations:150000},km,256);
+ return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+function askAdmin(){
+ $('#dlg').innerHTML=`<h2 style="margin-top:0">🔒 الإعدادات محمية</h2><div><label>كلمة مرور المدير</label><input id="ap" type="password" autocomplete="current-password"></div><p class="note" id="aerr" style="color:var(--bad)"></p><div class="row"><button class="b" data-admgo>دخول</button><button class="b sec" data-close>إلغاء</button></div>`;
+ $('#dlg').showModal();const i=$('#ap');i.focus();i.addEventListener('keydown',e=>{if(e.key==='Enter')admGo()})}
+async function admGo(){
+ const err=m=>{$('#aerr').textContent=m};
+ if(Date.now()<admBlock)return err('محاولات كثيرة، انتظر '+Math.ceil((admBlock-Date.now())/1000)+' ثانية');
+ if(!(window.crypto&&crypto.subtle))return err('المتصفح لا يدعم التحقق، افتح الموقع عبر https');
+ const h=await pbk($('#ap').value,S.admSalt||ADM_SALT);
+ if(h===(S.admHash||ADM_HASH)){admFails=0;admUntil=Date.now()+600000;$('#dlg').close();tab='set';render()}
+ else{admFails++;if(admFails>=5){admBlock=Date.now()+30000;admFails=0;err('محاولات كثيرة، انتظر 30 ثانية')}else err('كلمة المرور غير صحيحة')}}
+async function admSave(){const v=$('#npw').value,m=$('#amsg');
+ if(v.length<8){m.textContent='8 أحرف على الأقل';return}
+ const salt=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ S.admSalt=salt;S.admHash=await pbk(v,salt);save();$('#npw').value='';m.textContent='تم تغيير كلمة المرور ✅'}
 function dlBlob(b,n){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3000)}
 const MN=['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
 const mlabel=d=>MN[+d.slice(5,7)-1]+' '+d.slice(0,4);
