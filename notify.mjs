@@ -8,7 +8,6 @@ const {
   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID,
   CALLMEBOT_PHONE, CALLMEBOT_APIKEY,
   OPENWA_URL = 'http://localhost:2785', OPENWA_KEY, SESSION_ID, TO_CHAT,
-  SEND_LATE = '0',           // 1 = ينبّه مرة وحدة كمان لما تصير الدفعة متأخرة
   STATELESS = '0',           // 1 = بدون ملف حالة (للتشغيل على GitHub Actions)
   STATE_FILE = new URL('./sent.json', import.meta.url).pathname,
 } = process.env;
@@ -44,6 +43,7 @@ function calc(c, S) {
   o.part = o.rec - cnt * o.val;
   o.next = addM(c.firstDue, c.cycle * cnt);
   o.left = days(o.next, today());
+  { let dc = 0; while (dc < 600 && addM(c.firstDue, dc * +c.cycle) <= today()) dc++; o.owed = Math.max(0, dc * +c.cycle * +c.rent - o.rec); }
   o.st = o.left < 0 ? 'متأخرة' : o.left <= (S.alertPay ?? 1) ? 'مستحقة قريباً' : 'سارية';
   return o;
 }
@@ -123,13 +123,15 @@ const all = S.contracts.map(c => calc(c, S));
 const when = x => x.left === 0 ? 'اليوم' : x.left === 1 ? 'غداً' : 'بعد ' + x.left + ' أيام';
 const tail = x => (x.phone ? `\nالهاتف: ${x.phone}` : '');
 const todo = [];
+const lateEvery = +(S.lateEvery ?? 1); // من الإعدادات: 0 = متوقف، وإلا كل كم يوم
+const amt = x => nf(x.owed > 0 ? x.owed : x.val - x.part);
 for (const x of all) {
   // بدون ملف حالة: نبعت يوم دخول الدفعة فترة التنبيه بالضبط (مرة وحدة)
   const enters = true; // تذكير يومي طوال فترة «أيام التذكير» المحددة في الموقع
   if (x.st === 'مستحقة قريباً' && enters) todo.push({ key: `${x.code}|${x.next}|soon|${today()}`,
-    text: `🟠 *تذكير بدفعة إيجار*\n${x.tenant} (${x.code}) - ${x.building} ${x.flat}\nالموعد: ${fd(x.next)} (${when(x)})\nالمبلغ المطلوب: ${nf(x.val - x.part)} دينار` + tail(x) });
-  if (SEND_LATE === '1' && x.st === 'متأخرة' && (STATELESS !== '1' || x.left === -1)) todo.push({ key: `${x.code}|${x.next}|late`,
-    text: `🔴 *دفعة متأخرة*\n${x.tenant} (${x.code}) - ${x.building} ${x.flat}\nكانت مستحقة: ${fd(x.next)} (متأخرة ${Math.abs(x.left)} يوم)\nالمبلغ: ${nf(x.val - x.part)} دينار` + tail(x) });
+    text: `🟠 *تذكير بدفعة إيجار*\n${x.tenant} (${x.code}) - ${x.building} ${x.flat}\nالموعد: ${fd(x.next)} (${when(x)})\nالمبلغ المطلوب: ${amt(x)} دينار` + tail(x) });
+  if (x.st === 'متأخرة' && lateEvery > 0 && (Math.abs(x.left) - 1) % lateEvery === 0) todo.push({ key: `${x.code}|${x.next}|late|${today()}`,
+    text: `🔴 *دفعة متأخرة*\n${x.tenant} (${x.code}) - ${x.building} ${x.flat}\nكانت مستحقة: ${fd(x.next)} (متأخرة ${Math.abs(x.left)} يوم)\nالمتبقي عليه: ${amt(x)} دينار` + tail(x) });
 }
 
 let n = 0;
