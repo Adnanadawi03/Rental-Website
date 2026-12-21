@@ -1,5 +1,5 @@
 /* إشعارات Push: تشتغل والتطبيق مسكّر. تُحمَّل بسطر واحد في index.html */
-const VAPID_PUBLIC='BBAs3HUK0C9r_WcxIKBfrKXIRqBUh-8_ZSI09B44kKUYRbXdAFL7y7Qmo0Nb93qHB7j-leLKy3fn31YyYFoxpdk';
+const VAPID_PUBLIC='BNWTrdFL-KAzwKjzujXWuMW5k2pS5iYoBlYQ7WogvDi5_VEjgKAxpfEZgWnK4emBIk9rfkdctQnR_ZEzT6SpUOk';
 (function(){
  const b64=s=>{s=s.replace(/-/g,'+').replace(/_/g,'/');const r=atob(s+'='.repeat((4-s.length%4)%4));return Uint8Array.from(r,c=>c.charCodeAt(0))};
  const isiOS=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
