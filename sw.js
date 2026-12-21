@@ -2,7 +2,7 @@ self.addEventListener('install',()=>self.skipWaiting());
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('push',e=>{
   let d={};try{d=e.data?e.data.json():{}}catch(x){}
-  e.waitUntil(self.registration.showNotification(d.title||'إيجارات',{body:d.body||'',dir:'rtl',lang:'ar',icon:'icon-192.png',tag:d.tag}));
+  e.waitUntil(self.registration.showNotification(d.title||'Renty',{body:d.body||'',dir:'rtl',lang:'ar',icon:'icon-192.png',tag:d.tag}));
 });
 self.addEventListener('notificationclick',e=>{
   e.notification.close();

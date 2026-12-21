@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>رِنتي | Renty Jordan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B3B37">
+<meta name="theme-color" content="#1b2a4a">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Renty">
@@ -15,14 +15,14 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
---bg:#f3f1ec;--surf:#fff;--ink:#0B3B37;--mut:#6b7385;--line:#dcd8cf;--acc:#F59E0B;--ok:#2e9e5b;--warn:#e07b12;--bad:#d24545;--okbg:#e2f3e9;--warnbg:#fdebd3;--badbg:#f9dcdc;--grey:#e6e8ec;--inp:#fffbe9}
-:root[data-theme="dark"]{--bg:#0b1f1d;--surf:#12302d;--ink:#eef3f2;--mut:#9db5b1;--line:#23443f;--okbg:#1d3a2b;--warnbg:#4a3418;--badbg:#4a2224;--grey:#1e3b37;--inp:#183632}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1f1d;--surf:#12302d;--ink:#eef3f2;--mut:#9db5b1;--line:#23443f;--okbg:#1d3a2b;--warnbg:#4a3418;--badbg:#4a2224;--grey:#1e3b37;--inp:#183632}}
+--bg:#f3f1ec;--surf:#fff;--ink:#1b2a4a;--mut:#6b7385;--line:#dcd8cf;--acc:#F2B632;--ok:#2e9e5b;--warn:#e07b12;--bad:#d24545;--okbg:#e2f3e9;--warnbg:#fdebd3;--badbg:#f9dcdc;--grey:#e6e8ec;--inp:#fffbe9}
+:root[data-theme="dark"]{--bg:#12182a;--surf:#1b2440;--ink:#eef0f6;--mut:#9aa3bd;--line:#2c3758;--okbg:#1d3a2b;--warnbg:#4a3418;--badbg:#4a2224;--grey:#2a3250;--inp:#262c44}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12182a;--surf:#1b2440;--ink:#eef0f6;--mut:#9aa3bd;--line:#2c3758;--okbg:#1d3a2b;--warnbg:#4a3418;--badbg:#4a2224;--grey:#2a3250;--inp:#262c44}}
 html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Sans Arabic",Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
 button,select,input,[data-tab]{touch-action:manipulation}
-header{background:#0B3B37;color:#fff;border-bottom:4px solid var(--acc);padding:14px 16px 0}
+header{background:#1b2a4a;color:#fff;border-bottom:4px solid var(--acc);padding:14px 16px 0}
 header h1{margin:0 0 10px;font-size:20px;flex-wrap:wrap}
 nav{display:flex;gap:2px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
@@ -38,7 +38,7 @@ main{max-width:1100px;margin:0 auto;padding:16px}
 h2{font-size:17px;margin:20px 0 8px;padding-bottom:4px;border-bottom:2px solid var(--acc);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .tw{overflow-x:auto;background:var(--surf);border:1px solid var(--line);border-radius:8px}
 table{border-collapse:collapse;width:100%;min-width:640px}
-th{background:#0B3B37;color:#fff;font-weight:500;padding:8px;text-align:right;white-space:nowrap}
+th{background:#1b2a4a;color:#fff;font-weight:500;padding:8px;text-align:right;white-space:nowrap}
 td{padding:7px 8px;border-top:1px solid var(--line);white-space:nowrap}
 tr.click{cursor:pointer}tr.click:hover td{background:var(--grey)}
 .pill{padding:2px 10px;border-radius:99px;font-size:13px;font-weight:500;white-space:nowrap}
@@ -46,9 +46,9 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--grey)}
 .s-مستحقة-قريباً,.s-ينتهي-قريباً{background:var(--warnbg);color:var(--warn)}
 .s-متأخرة,.s-منتهي{background:var(--badbg);color:var(--bad)}
 .s-فارغة,.s-غير-محدد{background:var(--grey);color:var(--mut)}
-.s-ناقص-بيانات{background:var(--acc);color:#0B3B37}
+.s-ناقص-بيانات{background:var(--acc);color:#1b2a4a}
 button.b,select,input,textarea{font:inherit;color:var(--ink)}
-button.b{background:#0B3B37;color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}
+button.b{background:#1b2a4a;color:#fff;border:0;border-radius:6px;padding:7px 14px;cursor:pointer}
 button.b.sec{background:var(--grey);color:var(--ink)}button.b.del{background:var(--badbg);color:var(--bad)}
 button.b.del.arm{background:var(--bad);color:#fff}
 input,select,textarea{background:var(--inp);border:1px solid var(--line);border-radius:6px;padding:7px 9px;width:100%}
@@ -66,7 +66,7 @@ dialog::backdrop{background:#0008}
 .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
 .empty{padding:28px;text-align:center;color:var(--mut)}
 .note{color:var(--mut);font-size:13px}
-#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#0B3B37;color:#fff;padding:8px 16px;border-radius:8px;z-index:9}#toast[hidden]{display:none}
+#toast{position:fixed;bottom:calc(16px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);background:#1b2a4a;color:#fff;padding:8px 16px;border-radius:8px;z-index:9}#toast[hidden]{display:none}
 /* ===== الجوال ===== */
 @media (max-width:640px){
  input,select,textarea{font-size:16px;min-height:44px}
@@ -90,7 +90,7 @@ dialog::backdrop{background:#0008}
 }
 /* ===== تحسين الشكل ===== */
 body{background:linear-gradient(180deg,var(--bg),var(--bg))}
-header{position:sticky;top:0;z-index:15;background:linear-gradient(135deg,#0B3B37,#0F766E);box-shadow:0 2px 10px #0003}
+header{position:sticky;top:0;z-index:15;background:linear-gradient(135deg,#1b2a4a,#26407a);box-shadow:0 2px 10px #0003}
 header h1{font-size:19px;letter-spacing:.2px}
 nav button{display:flex;align-items:center;gap:6px;border-radius:10px 10px 0 0;transition:background .15s,color .15s}
 nav button:hover{color:#fff}
@@ -107,7 +107,7 @@ tr.click:hover td{background:color-mix(in srgb,var(--acc) 14%,transparent)}
 button.b{border-radius:8px;font-weight:500;transition:opacity .15s,transform .05s}
 button.b:hover{opacity:.9}button.b:active{transform:scale(.97)}
 input,select,textarea{border-radius:8px;transition:border-color .15s,box-shadow .15s}
-input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px #F59E0B33;outline:0}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px #F2B63233;outline:0}
 .form{border-radius:12px;box-shadow:0 1px 3px #0000000f}
 .pill{padding:3px 12px}
 .banner{border-radius:10px;box-shadow:0 1px 3px #0000001a}
@@ -143,10 +143,31 @@ main{max-width:min(1600px,98vw)}
  .ct td:last-child .b{display:block;width:100%;margin:3px 0;padding:5px 8px;font-size:12.5px}
 }
 @media print{header,.noprint{display:none}body{background:#fff}}
+
+/* login screen */
+#lg{padding:0;width:min(400px,94vw);border-radius:22px;overflow-x:hidden}
+#lg .lg-top{text-align:center;padding:34px 24px 14px}
+#lg .lg-top .s{font-size:20px;margin-top:14px;opacity:.85}
+#lg .lg-top .t{font-size:27px;font-weight:800;line-height:1.3}
+#lg .lg-top.up{background:#1b2a4a;color:#fff;padding-bottom:26px}
+#lg .lg-top.up .s{color:#F2B632;opacity:1}
+#lg .lg-body{padding:6px 32px 26px}
+#lg .fld{position:relative;margin-top:24px}
+#lg .fld label{position:absolute;top:-9px;right:22px;margin:0;padding:0 6px;background:var(--surf);font-size:12px;font-weight:700;color:var(--mut);z-index:1}
+#lg .fld input{height:52px;border-radius:26px;padding:0 48px 0 20px;background:var(--surf);color:var(--ink);font-size:15px;border:1.5px solid color-mix(in srgb,var(--mut) 55%,transparent);text-align:left}
+#lg .fld input:focus{outline:0;border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 45%,transparent)}
+#lg .fld:focus-within label{color:var(--ink)}
+#lg .eye{position:absolute;right:14px;top:14px;width:24px;height:24px;padding:0;border:0;background:none;color:var(--mut);cursor:pointer}
+#lg .lg-err{min-height:20px;margin:12px 0 0;text-align:center;font-size:13px;color:var(--bad)}
+#lg .lg-btn{display:block;margin:8px auto 0;min-width:180px;height:46px;border:0;border-radius:23px;background:#F2B632;color:#1b2a4a;font:700 16px inherit;font-family:inherit;cursor:pointer}
+#lg .lg-btn:hover{filter:brightness(.96)}
+#lg .lg-sw{text-align:center;margin:18px 0 0;font-size:13px}
+#lg .lnk{background:none;border:0;padding:0;font:inherit;font-weight:700;color:var(--ink);text-decoration:underline;cursor:pointer}
+#lg .lg-ft{text-align:center;margin:22px 0 0;font-size:12px;color:var(--mut)}
 </style>
 </head>
 <body>
-<header><h1 style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px"><span></span><span style="display:inline-flex;align-items:center;justify-content:center;gap:10px"><svg width="30" height="30" viewBox="0 0 96 96" aria-hidden="true" style="flex:none"><rect width="96" height="96" rx="24" fill="#0F766E"/><path d="M20 50 L48 26 L76 50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 46 V72 H68 V46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="55" r="6" fill="#F59E0B"/><rect x="45.5" y="59" width="5" height="9" rx="2" fill="#F59E0B"/></svg><span style="font-weight:700;letter-spacing:-.3px">Renty</span><span style="font-weight:600;color:#F59E0B">رِنتي</span></span><span style="display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:13px;font-weight:400"><button class="b sec" id="nt" data-navt aria-label="القائمة" style="padding:3px 10px;font-size:15px;min-height:0">☰</button><span id="sync"></span><button class="b sec" id="xo" data-logout hidden style="padding:3px 10px;font-size:13px;min-height:0">خروج</button></span></h1>
+<header><h1 style="display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px"><span></span><span style="display:inline-flex;align-items:center;justify-content:center;gap:10px"><svg width="30" height="30" viewBox="0 0 96 96" aria-hidden="true" style="flex:none"><rect width="96" height="96" rx="24" fill="#2f4f8f"/><path d="M20 50 L48 26 L76 50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 46 V72 H68 V46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="55" r="6" fill="#F2B632"/><rect x="45.5" y="59" width="5" height="9" rx="2" fill="#F2B632"/></svg><span style="font-weight:700;letter-spacing:-.3px">Renty</span><span style="font-weight:600;color:#F2B632">رِنتي</span></span><span style="display:flex;gap:8px;align-items:center;justify-content:flex-end;font-size:13px;font-weight:400"><button class="b sec" id="nt" data-navt aria-label="القائمة" style="padding:3px 10px;font-size:15px;min-height:0">☰</button><span id="sync"></span><button class="b sec" id="xo" data-logout hidden style="padding:3px 10px;font-size:13px;min-height:0">خروج</button></span></h1>
 <nav id="nav"></nav></header>
 <main id="app"></main>
 <dialog id="dlg"></dialog>
@@ -399,15 +420,15 @@ function receiptHTML(c,i){
  const row=(a,b)=>`<div style="display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #e3e0d8"><span style="color:#6b7385">${a}</span><b>${esc(b)}</b></div>`;
  let extra='';
  if(L){
-  extra+=`<div style="color:#0B3B37;margin-top:6px;font-size:15px;font-weight:700">يعادل ${mword(R.months)}</div><div style="color:#6b7385;font-size:12px">(${nf(R.amount)} ÷ ${nf(rent)} دينار إيجار شهري)</div>`;
+  extra+=`<div style="color:#1b2a4a;margin-top:6px;font-size:15px;font-weight:700">يعادل ${mword(R.months)}</div><div style="color:#6b7385;font-size:12px">(${nf(R.amount)} ÷ ${nf(rent)} دينار إيجار شهري)</div>`;
   if(R.covered.length)extra+=`<div style="margin-top:6px;font-size:13px">الأشهر المسددة بهذه الدفعة: <b>${R.covered.join('، ')}</b></div>`;
   if(R.partial>0.009)extra+=`<div style="margin-top:4px;font-size:13px">دفعة جزئية ${nf(R.partial)} دينار على شهر ${mlabel(addM(c.firstDue,Math.floor(R.after/rent+1e-9)))}</div>`}
  const MAX=12;let tbl='',sum='';
  if(L&&L.rows.length){
   const rows=L.rows.slice(-MAX),g='display:grid;grid-template-columns:1.7fr 1fr 1fr 1fr 1.3fr;gap:4px;padding:6px 8px;text-align:center;font-size:13px;';
-  tbl=`<div style="padding:0 22px"><div style="font-weight:700;margin:14px 0 6px">كشف الأشهر${L.rows.length>MAX?' (آخر '+MAX+' شهراً)':''}</div><div style="${g}background:#0B3B37;color:#fff;border-radius:6px 6px 0 0"><span>الشهر</span><span>المستحق</span><span>المدفوع</span><span>المتبقي</span><span>الحالة</span></div>${rows.map(r=>{const full=r.paid>=rent-1e-9,none=r.paid<=0,st=full?(r.due?'مدفوع':'مدفوع مقدماً'):none?'غير مدفوع':'جزئي',col=full?'#2e9e5b':none?'#d24545':'#e07b12';return`<div style="${g}border-bottom:1px solid #e3e0d8"><span>${mlabel(r.date)}</span><span>${nf(rent)}</span><span>${nf(r.paid)}</span><span>${nf(r.left)}</span><span style="color:${col};font-weight:700">${st}</span></div>`}).join('')}</div>`;
+  tbl=`<div style="padding:0 22px"><div style="font-weight:700;margin:14px 0 6px">كشف الأشهر${L.rows.length>MAX?' (آخر '+MAX+' شهراً)':''}</div><div style="${g}background:#1b2a4a;color:#fff;border-radius:6px 6px 0 0"><span>الشهر</span><span>المستحق</span><span>المدفوع</span><span>المتبقي</span><span>الحالة</span></div>${rows.map(r=>{const full=r.paid>=rent-1e-9,none=r.paid<=0,st=full?(r.due?'مدفوع':'مدفوع مقدماً'):none?'غير مدفوع':'جزئي',col=full?'#2e9e5b':none?'#d24545':'#e07b12';return`<div style="${g}border-bottom:1px solid #e3e0d8"><span>${mlabel(r.date)}</span><span>${nf(rent)}</span><span>${nf(r.paid)}</span><span>${nf(r.left)}</span><span style="color:${col};font-weight:700">${st}</span></div>`}).join('')}</div>`;
   sum=`<div style="margin:14px 22px;padding:12px;border-radius:10px;text-align:center;background:${L.owed>0?'#f9dcdc':'#e2f3e9'}"><div style="color:#6b7385;font-size:12px">إجمالي المدفوع حتى تاريخه: ${nf(R.after)} دينار (${mword(R.after/rent)}) · المستحق حتى ${fd(p.date)}: ${nf(L.due*rent)} دينار (${mword(L.due)})</div><div style="font-size:22px;font-weight:700;margin-top:4px;color:${L.owed>0?'#d24545':'#2e9e5b'}">${L.owed>0?'المتبقي عليه: '+nf(L.owed)+' دينار':L.advance>0?'رصيد مقدَّم: '+nf(L.advance)+' دينار':'لا توجد متأخرات'}</div></div>`}
- return `<div style="background:#fff"><div style="background:#0B3B37;color:#fff;padding:18px 22px;border-bottom:5px solid #F59E0B;text-align:center"><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;font-size:15px;font-weight:700"><svg width="26" height="26" viewBox="0 0 96 96" aria-hidden="true" style="flex:none"><rect width="96" height="96" rx="24" fill="#0F766E"/><path d="M20 50 L48 26 L76 50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 46 V72 H68 V46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="55" r="6" fill="#F59E0B"/><rect x="45.5" y="59" width="5" height="9" rx="2" fill="#F59E0B"/></svg><span>Renty Jordan · رِنتي</span></div><div style="font-size:22px;font-weight:700">وصل استلام دفعة إيجار</div><div style="font-size:13px;opacity:.8;margin-top:4px">رقم الوصل: ${esc(c.code)}-${p.date.replace(/-/g,'')}</div></div>
+ return `<div style="background:#fff"><div style="background:#1b2a4a;color:#fff;padding:18px 22px;border-bottom:5px solid #F2B632;text-align:center"><div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:10px;font-size:15px;font-weight:700"><svg width="26" height="26" viewBox="0 0 96 96" aria-hidden="true" style="flex:none"><rect width="96" height="96" rx="24" fill="#1b2a4a"/><path d="M20 50 L48 26 L76 50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 46 V72 H68 V46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="55" r="6" fill="#F2B632"/><rect x="45.5" y="59" width="5" height="9" rx="2" fill="#F2B632"/></svg><span>Renty Jordan · رِنتي</span></div><div style="font-size:22px;font-weight:700">وصل استلام دفعة إيجار</div><div style="font-size:13px;opacity:.8;margin-top:4px">رقم الوصل: ${esc(c.code)}-${p.date.replace(/-/g,'')}</div></div>
  <div style="padding:8px 22px 0">${row('التاريخ',fd(p.date))}${row('المستأجر',c.tenant)}${row('العمارة / الشقة',c.building+' - '+c.flat)}${row('المالك',c.owner)}${row('طريقة القبض',p.method||'-')}${p.note?row('ملاحظات',p.note):''}</div>
  <div style="margin:14px 22px;padding:14px;background:#e2f3e9;border-radius:10px;text-align:center"><div style="color:#6b7385;font-size:13px">المبلغ المقبوض</div><div style="font-size:30px;font-weight:700;color:#2e9e5b">${nf(p.amount)} دينار</div>${extra}</div>
  ${tbl}${sum}
@@ -418,7 +439,7 @@ async function sendReceiptPdf(i){
  if(!window.jspdf||!window.html2canvas)return toast('مكتبة PDF لم تُحمَّل، تحقق من الاتصال');
  toast('جارٍ تجهيز الوصل...');
  const d=document.createElement('div');d.id='rcpt-tmp';
- d.style.cssText='position:fixed;left:-9999px;top:0;width:560px;background:#fff;color:#0B3B37;direction:rtl;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:15px;line-height:1.6';
+ d.style.cssText='position:fixed;left:-9999px;top:0;width:560px;background:#fff;color:#1b2a4a;direction:rtl;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:15px;line-height:1.6';
  d.innerHTML=receiptHTML(c,i);document.body.appendChild(d);
  try{
   await document.fonts.ready;
@@ -444,8 +465,17 @@ if(window.ExcelJS)render();
 const SUPABASE_URL="https://lpdihpqtkozwqgtjgqxv.supabase.co",SUPABASE_KEY="sb_publishable_BBNe3wCKQIEGVycQxqQlJw_YOFmr-0A";
 let CL=null,cloudReady=false,ct=null;
 const sync=t=>{const e=$('#sync');if(e)e.textContent=t};
-function openLogin(){const l=$('#lg');l.innerHTML=`<div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><svg width="44" height="44" viewBox="0 0 96 96" aria-hidden="true" style="flex:none"><rect width="96" height="96" rx="24" fill="#0F766E"/><path d="M20 50 L48 26 L76 50" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 46 V72 H68 V46" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="55" r="6" fill="#F59E0B"/><rect x="45.5" y="59" width="5" height="9" rx="2" fill="#F59E0B"/></svg><div style="line-height:1.1"><div style="font-size:22px;font-weight:700">Renty <span style="color:#0F766E">رِنتي</span></div><div style="font-size:12px;color:var(--mut)">Jordan · إدارة الإيجارات</div></div></div><h2 style="margin-top:0">تسجيل الدخول</h2><div class="form" style="border:0;padding:0"><div><label>البريد الإلكتروني</label><input id="em" type="email" dir="ltr" autocomplete="username"></div><div><label>كلمة المرور (6 أحرف على الأقل)</label><input id="pw" type="password" dir="ltr" autocomplete="current-password"></div></div><p class="note" id="lerr" style="color:var(--bad)"></p><div class="row"><button class="b" data-login="in">دخول</button><button class="b sec" data-login="up">إنشاء حساب جديد</button></div>`;if(!l.open)l.showModal()}
+function openLogin(mode){mode=mode==='up'?'up':'in';const l=$('#lg'),up=mode==='up';
+ const mk=(bg,fg)=>`<svg width="76" height="76" viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" rx="24" fill="${bg}"/><path d="M20 50 L48 26 L76 50" fill="none" stroke="${fg}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 46 V72 H68 V46" fill="none" stroke="${fg}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="55" r="6" fill="#F2B632"/><rect x="45.5" y="59" width="5" height="9" rx="2" fill="#F2B632"/></svg>`;
+ const eye=`<button type="button" class="eye" aria-label="إظهار كلمة المرور" onclick="const i=this.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>`;
+ const fld=(id,lab,type,ac)=>`<div class="fld"><label for="${id}">${lab}</label><input id="${id}" type="${type}" dir="ltr" autocomplete="${ac}">${type==='password'?eye:''}</div>`;
+ const head=up?`<div class="lg-top up">${mk('#fff','#1b2a4a')}<div class="s">إنشاء حساب</div><div class="t">أنشئ حسابك في Renty</div></div>`:`<div class="lg-top">${mk('#2f4f8f','#fff')}<div class="s">تسجيل الدخول</div><div class="t">أهلاً بعودتك</div></div>`;
+ l.innerHTML=head+`<div class="lg-body">`+fld('em','البريد الإلكتروني','email','username')+fld('pw','كلمة المرور (6 أحرف على الأقل)','password',up?'new-password':'current-password')+(up?fld('pw2','تأكيد كلمة المرور','password','new-password'):'')+`<p class="lg-err" id="lerr"></p><button type="button" class="lg-btn" data-login="${mode}">${up?'إنشاء الحساب':'دخول'}</button><p class="lg-sw">${up?'عندك حساب؟':'ما عندك حساب؟'} <button type="button" class="lnk" data-lmode="${up?'in':'up'}">${up?'تسجيل الدخول':'أنشئ حساباً'}</button></p><p class="lg-ft">Renty Jordan · رِنتي</p></div>`;
+ l.onclick=e=>{const x=e.target.closest('[data-lmode]');if(x)openLogin(x.dataset.lmode)};
+ l.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')authGo(up?'up':'in')};
+ if(!l.open)l.showModal()}
 async function authGo(m){const e=$('#em').value.trim(),p=$('#pw').value,A=CL.sb.auth;
+ if(m==='up'){const c=$('#pw2');if(c&&c.value!==p){$('#lerr').textContent='كلمتا المرور غير متطابقتين';return}}
  const r=m==='up'?await A.signUp({email:e,password:p}):await A.signInWithPassword({email:e,password:p});
  if(r.error){const g=r.error.message||'';$('#lerr').textContent=/Invalid login/i.test(g)?'البريد أو كلمة المرور غير صحيحة':/already registered/i.test(g)?'هذا البريد مسجل مسبقاً':/Email not confirmed/i.test(g)?'أكّد بريدك من الرسالة المرسلة إليك':/signups not allowed|disabled/i.test(g)?'إنشاء الحسابات مغلق':/at least|weak/i.test(g)?'كلمة المرور ضعيفة':'تعذّر الدخول: '+g;return}
  if(m==='up'&&!r.data.session)$('#lerr').textContent='تم إنشاء الحساب. أكّد بريدك من الرسالة ثم اضغط دخول.'}
@@ -524,5 +554,6 @@ async function exportTenant(code){
 }
 </script>
 <script src="push.js"></script>
+
 </body>
 </html>
