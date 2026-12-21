@@ -14,7 +14,9 @@ const VAPID_PUBLIC='BNWTrdFL-KAzwKjzujXWuMW5k2pS5iYoBlYQ7WogvDi5_VEjgKAxpfEZgWnK
    const perm=await Notification.requestPermission();if(perm!=='granted')return msg('لم يتم السماح بالإشعارات');
    await navigator.serviceWorker.register('sw.js');const reg=await navigator.serviceWorker.ready;
    let sub=await reg.pushManager.getSubscription();
-   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64(VAPID_PUBLIC)});
+   const want=b64(VAPID_PUBLIC);
+   if(sub&&sub.options&&sub.options.applicationServerKey){const k=new Uint8Array(sub.options.applicationServerKey);if(k.length!==want.length||k.some((v,i)=>v!==want[i])){await sub.unsubscribe();sub=null}}
+   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want});
    const r=await CL.sb.from('push_subs').upsert({user_id:CL.uid,endpoint:sub.endpoint,sub:sub.toJSON()});
    if(r.error)return msg('تعذّر الحفظ في Supabase: '+r.error.message);
    msg('تم التفعيل. رح توصلك الإشعارات والتطبيق مسكّر');
