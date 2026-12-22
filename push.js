@@ -13,8 +13,8 @@ const VAPID_PUBLIC='BNWTrdFL-KAzwKjzujXWuMW5k2pS5iYoBlYQ7WogvDi5_VEjgKAxpfEZgWnK
  async function paint(){
   const bell=document.getElementById('bell');if(!bell)return;
   let on=false;
-  if('Notification' in window&&Notification.permission==='granted'){on=pushOK?!!(await getSub()):true}
-  bell.classList.toggle('on',on);bell.title=on?'الإشعارات مفعّلة':'تفعيل الإشعارات'}
+  if('Notification' in window&&Notification.permission==='granted'){on=pushOK?(!!(await getSub())||!!window.__pushFail):true}
+  bell.classList.toggle('on',on);bell.title=on?'الإشعارات مفعّلة':'تفعيل الإشعارات';setTimeout(maybeAsk,1200)}
  function iosHelp(){
   let d=document.getElementById('ioshelp');
   if(!d){d=document.createElement('dialog');d.id='ioshelp';
@@ -38,11 +38,35 @@ const VAPID_PUBLIC='BNWTrdFL-KAzwKjzujXWuMW5k2pS5iYoBlYQ7WogvDi5_VEjgKAxpfEZgWnK
    let sub=await reg.pushManager.getSubscription();
    const want=b64(VAPID_PUBLIC);
    if(sub&&sub.options&&sub.options.applicationServerKey){const k=new Uint8Array(sub.options.applicationServerKey);if(k.length!==want.length||k.some((v,i)=>v!==want[i])){await sub.unsubscribe();sub=null}}
-   if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want});
+   if(!sub){
+    try{sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want})}
+    catch(e1){
+     try{const o=await navigator.serviceWorker.getRegistration();if(o)await o.unregister();await navigator.serviceWorker.register('sw.js');const r2=await navigator.serviceWorker.ready;sub=await r2.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:want})}
+     catch(e2){window.__pushFail=true;return msg('إشعارات المتصفح مفعّلة. لكن هذا المتصفح ما قدر يتصل بخدمة Push (غالباً Brave أو حظر لخدمات جوجل). في Brave: الإعدادات ثم Privacy and security ثم فعّل Use Google Services for Push Messaging، أو جرّب Chrome أو Edge.')}
+    }
+   }
+   window.__pushFail=false;
    const r=await CL.sb.from('push_subs').upsert({user_id:CL.uid,endpoint:sub.endpoint,sub:sub.toJSON()});
    if(r.error)return msg('تعذّر الحفظ في Supabase: '+r.error.message);
    msg('تم تفعيل الإشعارات على المتصفح والجوال ✓');
   }catch(e){msg('خطأ: '+e.message)}finally{paint()}}
+ let asked=false;
+ function maybeAsk(){
+  if(asked||!('Notification' in window))return;
+  const bell=document.getElementById('bell');if(!bell||bell.classList.contains('on'))return;
+  if(typeof CL==='undefined'||!CL||!CL.uid)return;
+  if(Notification.permission==='denied'||document.querySelector('dialog[open]'))return;
+  let t=0;try{t=+localStorage.getItem('rent-bellask')||0}catch(e){}
+  if(Date.now()-t<3*864e5)return;
+  asked=true;try{localStorage.setItem('rent-bellask',String(Date.now()))}catch(e){}
+  const d=document.createElement('dialog');d.id='bellask';
+  d.style.cssText='border:0;border-radius:24px;padding:26px 22px 20px;width:min(400px,92vw);box-sizing:border-box;background:var(--surf);color:var(--ink);direction:rtl;text-align:center';
+  d.innerHTML='<div style="font-size:42px;line-height:1">🔔</div><h3 style="margin:10px 0 6px;font-size:21px">فعّل التنبيهات</h3><p style="margin:0 0 18px;color:var(--mut);line-height:1.8">تصلك تذكيرات الدفعات المتأخرة والقريبة على المتصفح والجوال، حتى لو الموقع مسكّر.</p><button type="button" id="bayes" style="display:block;width:100%;height:48px;border:0;border-radius:24px;background:#F2B632;color:#1b2a4a;font:700 17px inherit;font-family:inherit;cursor:pointer">تفعيل</button><button type="button" id="banot" style="display:block;width:100%;height:42px;margin-top:8px;border:0;background:none;color:var(--mut);font:inherit;font-size:15px;cursor:pointer">لاحقاً</button>';
+  document.body.appendChild(d);
+  d.querySelector('#banot').onclick=()=>d.close();
+  d.querySelector('#bayes').onclick=()=>{d.close();activate()};
+  d.addEventListener('close',()=>d.remove());
+  d.showModal()}
  async function draw(){
   const app=document.getElementById('app');if(!app||typeof tab==='undefined'||tab!=='set'||document.getElementById('pushcard'))return;
   const d=document.createElement('div');d.id='pushcard';d.className='card';d.style.marginBottom='10px';
