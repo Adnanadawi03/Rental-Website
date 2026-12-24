@@ -269,7 +269,7 @@ function dash(){
 
 function con(){
  const a=all();
- return`<h2>العقود <button class="b" data-edit="">+ إضافة شقة</button></h2><div class="tw"><table class="ct"><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المالك</th><th>المستأجر</th><th>الدورة</th><th>الإيجار</th><th>سنوياً</th><th>نهاية العقد</th><th>المقبوض</th><th>عليه</th><th>الدفعة القادمة</th><th>حالة الدفعة</th><th>حالة العقد</th><th></th></tr>${a.map(x=>`<tr class="click" data-edit="${esc(x.code)}"><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.owner)}</td><td>${esc(x.tenant)}</td><td>${x.cycle||''}</td><td>${x.rent||''}</td><td>${x.rent?nf(x.rent*12):''}</td><td>${fd(x.end)}</td><td>${nf(x.rec)}</td><td style="${x.owed>0?'color:var(--bad);font-weight:700':''}">${x.owed>0?nf(x.owed):''}</td><td>${fd(x.next)}</td><td>${pill(x.st)}</td><td>${pill(x.cst)}</td><td>${x.tenant&&x.phone?`<button class="b sec" data-wm="${esc(x.code)}">تذكير واتساب</button> `:''}${DL&&x.tenant?`<button class="b sec" data-xt="${esc(x.code)}">تصدير Excel</button>`:''}</td></tr>`).join('')||'<tr><td colspan="15" class="empty">لا توجد شقق بعد. اضغط «إضافة شقة».</td></tr>'}</table></div><p class="note">اضغط على أي سطر لتعديل الشقة أو تغيير المستأجر أو حذفها. عند تغيير المستأجر أو الإيجار اكتب بداية عقد جديدة وتاريخ أول دفعة مستحقة.</p>`}
+ return`<h2>العقود <button class="b" data-edit="">+ إضافة شقة</button></h2><div class="tw"><table class="ct"><tr><th>الرمز</th><th>العمارة</th><th>الشقة</th><th>المالك</th><th>المستأجر</th><th>الدورة</th><th>الإيجار</th><th>سنوياً</th><th>نهاية العقد</th><th>المقبوض</th><th>عليه</th><th>الدفعة القادمة</th><th>حالة الدفعة</th><th>حالة العقد</th><th></th></tr>${a.map(x=>`<tr class="click" data-edit="${esc(x.code)}"><td><b>${esc(x.code)}</b></td><td>${esc(x.building)}</td><td>${esc(x.flat)}</td><td>${esc(x.owner)}</td><td>${esc(x.tenant)}</td><td>${x.cycle||''}</td><td>${x.rent||''}</td><td>${x.rent?nf(x.rent*12):''}</td><td>${fd(x.end)}</td><td>${nf(x.rec)}</td><td style="${x.owed>0?'color:var(--bad);font-weight:700':''}">${x.owed>0?nf(x.owed):''}</td><td>${fd(x.next)}</td><td>${pill(x.st)}</td><td>${pill(x.cst)}</td><td>${x.tenant&&x.phone?`<button class="b sec" data-wm="${esc(x.code)}">تذكير واتساب</button> `:''}${x.tenant?`<button class="b sec" data-ct="${esc(x.code)}">عقد إيجار PDF</button> `:''}${DL&&x.tenant?`<button class="b sec" data-xt="${esc(x.code)}">تصدير Excel</button>`:''}</td></tr>`).join('')||'<tr><td colspan="15" class="empty">لا توجد شقق بعد. اضغط «إضافة شقة».</td></tr>'}</table></div><p class="note">اضغط على أي سطر لتعديل الشقة أو تغيير المستأجر أو حذفها. عند تغيير المستأجر أو الإيجار اكتب بداية عقد جديدة وتاريخ أول دفعة مستحقة.</p>`}
 
 function openEdit(code){
  const c=S.contracts.find(x=>x.code===code)||{code:'',building:'',owner:'',flat:'',tenant:'',phone:'',cycle:'',start:'',end:'',rent:'',firstDue:''};
@@ -331,6 +331,7 @@ document.addEventListener('click',e=>{
  if(d.xt){exportTenant(d.xt);return}
  if(d.wr!==undefined){sendReceipt(+d.wr);if($('#dlg').open)$('#dlg').close();return}
  if(d.wm){sendRemind(d.wm);return}
+  if(d.ct){contractPdf(d.ct);return}
  if(d.admgo!==undefined){admGo();return}
  if(d.admset!==undefined){admSet();return}
  if(d.admsave!==undefined){admSave();return}
@@ -440,6 +441,44 @@ function receiptHTML(c,i){
  ${tbl}${sum}
  <div style="padding:0 22px">${c.next?row('موعد الدفعة القادمة',fd(c.next)):''}</div>
  <div style="display:flex;justify-content:space-between;padding:22px 22px 20px;color:#6b7385;font-size:13px"><span>توقيع المستلم: ____________</span><span>شكراً لكم</span></div></div>`}
+const CT_CL=[["المقدمة والملاحق", "مقدمة هذا العقد وملاحقه جزء لا ينفصل عنه، وتُقرأ معه وحدة واحدة."], ["استلام المأجور", "يقر المستأجر بأنه عاين المأجور واستلمه سليماً بأبوابه وشبابيكه وزجاجه وأقفاله ومفاتيحه وأدواته الصحية وبلاطه ودهانه وديكوراته، ويتعهد بإعادته بالحالة ذاتها عند انتهاء الإيجار."], ["التجديد", "على المستأجر الذي لا يرغب بالتجديد إبلاغ المؤجر خطياً قبل شهرين على الأقل من انتهاء المدة، وإلا تجدد العقد لمدة مماثلة إذا رغب المؤجر بذلك. ولا يسري هذا الشرط على المؤجر."], ["التأجير من الباطن والتنازل", "لا يجوز للمستأجر تأجير المأجور أو جزء منه، ولا إشراك غيره فيه أو التخلي عنه، إلا بموافقة خطية من المؤجر."], ["التغييرات", "لا يجوز الهدم أو البناء أو فتح الشبابيك أو تغيير الأبواب والتمديدات أو ثقب الجدران إلا بموافقة خطية من المؤجر، وعلى المستأجر إعادة الحال إلى ما كان عليه على نفقته."], ["الأعطال والإصلاحات", "يتحمل المستأجر إصلاح ما يلحق بالمأجور من أعطال وأضرار، ومنها المجاري والتمديدات الصحية والكهربائية والقصارة والتشطيبات، ولا يطالب المؤجر بتعويض عنها أو عن تعطل الخدمات المشتركة."], ["الرسوم والمصاريف", "يلتزم المستأجر بالرسوم والفواتير المترتبة على المأجور، ومنها الحراسة والنظافة والكهرباء والهاتف وضريبتا المسقفات والمعارف ونفقات الصيانة."], ["التأخر في الدفع", "إذا تأخر المستأجر عن دفع أي قسط أكثر من عشرة أيام من تاريخ استحقاقه، استحقت جميع أقساط مدة العقد دفعة واحدة، وللمؤجر طلب فسخ العقد وإخلاء المأجور والمطالبة بفرق الأجرة إن أعاد تأجيره ببدل أقل، وذلك كله وفق الإجراءات القانونية."], ["حقوق المؤجر عند الإخلال", "للمؤجر عند الإخلال بالعقد اللجوء إلى الجهات القضائية المختصة لاستيفاء حقوقه، ومنها طلب الحجز على أموال المستأجر وفق القانون."], ["أعمال المؤجر", "للمؤجر إجراء الترميمات والبناء فوق المأجور أو بجواره خلال مدة الإيجار وتجديداتها، ولا يحق للمستأجر المطالبة بتعويض أو تخفيض الأجرة بسببها."], ["تحسينات المستأجر", "تكون على نفقته، وللمؤجر عند الإخلاء إبقاؤها دون مقابل أو طلب إزالتها وإعادة الحال على نفقة المستأجر."], ["استعمال المأجور", "يقتصر على الغاية المتفق عليها، ولا يجوز استعماله فيما يخالف الشرع أو القانون أو النظام العام والآداب، أو إزعاج المجاورين."], ["تعدد المستأجرين والشركات", "المستأجرون المتعددون متكافلون ومتضامنون. وإذا كان المستأجر شخصاً معنوياً فالموقعون عنه مسؤولون معه بالتكافل والتضامن طوال مدة العقد وتجديداته."], ["إنهاء العقد", "إذا لم يرغب المؤجر بالتجديد فهو معفى من توجيه الإنذار، وله تقديم طلب مستعجل لاسترداد المأجور بعد انتهاء المدة."], ["أحكام البناء والتنظيم", "لا يجوز للمستأجر مخالفة قوانين البناء وتعليمات البلديات أو أمانة عمان، ويتحمل أي غرامة ناتجة عن مخالفته."], ["براءة الذمة", "يقدم المستأجر عند انتهاء العقد براءة ذمة من شركة الكهرباء وسلطة المياه والبلدية."], ["اللواقط وخزانات المياه", "يحدد المؤجر أماكن صحون الستلايت واللواقط، ولا تضاف خزانات مياه إلا بموافقته الخطية."], ["الخدمات المشتركة", "يلتزم المستأجر بقانون الملكية العقارية ونظام إدارة الشقق، وبحصته من أجور الحارس والنظافة وصيانة المصعد والسطح وفواتير الخدمات المشتركة ولو لم ينتفع بها، وبالموقف المخصص لسيارته."], ["حسن الجوار", "إيذاء الجيران أو عدم احترامهم سبب لفسخ العقد، ويلتزم المستأجر بتعويض ما ينشأ عنه من ضرر."], ["التنفيذ", "يعد هذا العقد سنداً تنفيذياً في الحدود التي يجيزها القانون، ويخضع لقانون المالكين والمستأجرين الأردني."]];
+const CT_H={1:'المأجور ومدة العقد',5:'استعمال المأجور وصيانته',8:'الدفع والإخلال',10:'أعمال المؤجر وتحسينات المستأجر',12:'التزامات عامة'};
+function contractPages(c){
+ const dots='.'.repeat(300);
+ const f=(l,v)=>`<div style="flex:1;display:flex;gap:6px;white-space:nowrap;min-width:0"><b>${l}:</b>${v?`<span>${esc(v)}</span>`:''}<span style="flex:1;width:0;overflow:hidden">${dots}</span></div>`;
+ const row=(...a)=>`<div style="display:flex;gap:12px;margin:5px 0">${a.join('')}</div>`;
+ const h=t=>`<div style="text-align:center;font-weight:700;font-size:17px;text-decoration:underline;margin:10px 0 6px">${t}</div>`;
+ const cl=(a,b)=>CT_CL.slice(a,b).map((x,k)=>{const n=a+k+1;return(CT_H[n]?`<div style="text-align:center;font-weight:700;margin:6px 0 3px">${CT_H[n]}</div>`:'')+`<div style="display:flex;gap:6px;margin-bottom:3px"><span style="min-width:20px">${n}.</span><div><b>${x[0]}:</b> ${x[1]}</div></div>`}).join('');
+ const rent=+c.rent||0,cyc=+c.cycle||0;
+ const dur=c.start&&c.end?mword(Math.round((days(c.end,c.start)+1)/30.4375)):'';
+ const logo=`<div style="display:flex;justify-content:flex-start"><div dir="ltr" style="display:flex;align-items:center;gap:8px;background:#1b2a4a;color:#fff;border-radius:8px;padding:4px 14px;font:700 19px Tahoma,sans-serif"><svg width="32" height="32" viewBox="0 0 96 96"><path d="M16 50 L48 22 L80 50 M28 46 V74 H68 V46" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="48" cy="54" r="7" fill="#F2B632"/><rect x="45" y="58" width="6" height="11" fill="#F2B632"/></svg>Renty</div></div>`;
+ return[logo+h('عقد إيجار')+`<div style="text-align:center;font-weight:700;font-size:17px">بسم الله الرحمن الرحيم</div>`+h('أولاً: طرفا العقد')
+  +row(f('المؤجر',c.owner))+row(f('المستأجر',c.tenant))+row(f('أوصاف المأجور',[c.building&&'العمارة '+c.building,c.flat&&'الشقة رقم '+c.flat].filter(Boolean).join('، ')))
+  +row(f('بدل الإيجار',rent?nf(rent)+' دينار شهرياً':''),f('كيفية دفع بدل الإيجار',rent&&cyc?nf(rent*cyc)+' دينار كل '+mword(cyc):''))
+  +row(f('تاريخ ابتداء الإيجار',fd(c.start)),f('مدة الإيجار',dur))+row(f('استعمال المأجور',''))
+  +`<p style="margin:8px 0">حيث إن الطرف الأول يملك العقار الموصوف أعلاه، وحيث إن الطرف الثاني يرغب باستئجاره، فقد اتفق الطرفان، وهما بكامل أهليتهما القانونية، على الشروط والأحكام الموضحة أدناه، والتي تُعتبر جزءاً لا يتجزأ من هذه الاتفاقية، ويتعهد كل طرف بالالتزام بها والتقيد بأحكامها.</p>`+h('ثانياً: شروط العقد')+cl(0,7),
+ cl(7,20)+h('ثالثاً: الشروط الخصوصية')+`<div>فواتير المياه والكهرباء والإنترنت على المستأجر.</div><div style="white-space:nowrap;overflow:hidden;margin-top:8px">${dots}</div>`+h('التواقيع')+`<div>تليت الشروط على الأطراف وتفهموا مضمونها ثم وقعوا عليها.</div><div style="display:flex;justify-content:space-between;margin-top:14px;font-weight:700;padding:0 20px"><span>المؤجر</span><span>المستأجر</span><span>شاهد</span><span>شاهد</span></div>`]}
+async function contractPdf(code){
+ const c=S.contracts.find(x=>x.code===code);if(!c)return;
+ if(!window.jspdf||!window.html2canvas)return toast('مكتبة PDF لم تُحمَّل، تحقق من الاتصال');
+ toast('جارٍ تجهيز العقد...');
+ const made=[];
+ try{
+  await document.fonts.ready;
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),imgs=[];
+  for(const [i,html] of contractPages(c).entries()){
+   const d=document.createElement('div');d.id='ct-tmp'+i;made.push(d);
+   d.style.cssText='position:fixed;left:-9999px;top:0;width:794px;min-height:1123px;box-sizing:border-box;padding:44px 52px;background:#fff;color:#000;direction:rtl;text-align:right;font-family:"IBM Plex Sans Arabic",Tahoma,sans-serif;font-size:13px;line-height:1.6';
+   d.innerHTML=html;document.body.appendChild(d);
+   const cv=await html2canvas(d,{scale:2,backgroundColor:'#ffffff',onclone:doc=>{const e=doc.getElementById('ct-tmp'+i);e.style.left='0';e.style.top='0'}});
+   const img=cv.toDataURL('image/jpeg',0.92),r=Math.min(210/cv.width,297/cv.height),w=cv.width*r;
+   if(i)pdf.addPage();pdf.addImage(img,'JPEG',(210-w)/2,0,w,cv.height*r);imgs.push(img)}
+  const blob=pdf.output('blob'),name='contract-'+c.code+'.pdf';
+  RP={blob,name,c,file:new File([blob],name,{type:'application/pdf'}),text:'عقد الإيجار للشقة '+c.building+' - '+c.flat,done:'تم تنزيل العقد، أرفقه في محادثة واتساب'};
+  $('#dlg').innerHTML=`<h2 style="margin-top:0">العقد جاهز 📄</h2>${imgs.map(u=>`<img src="${u}" alt="العقد" style="width:100%;border:1px solid var(--line);margin-bottom:8px">`).join('')}<div class="row"><button class="b" data-wdl>تنزيل PDF</button><button class="b sec" data-wshare>مشاركة عبر واتساب</button><button class="b sec" data-close>إغلاق</button></div>`;
+  if(!$('#dlg').open)$('#dlg').showModal();
+ }catch(e){console.error(e);toast('تعذّر تجهيز العقد')}
+ finally{made.forEach(d=>d.remove())}}
 async function sendReceiptPdf(i){
  const p=S.payments[i];if(!p)return;const c=all().find(x=>x.code===p.code);if(!c)return;
  if(!window.jspdf||!window.html2canvas)return toast('مكتبة PDF لم تُحمَّل، تحقق من الاتصال');
@@ -460,7 +499,7 @@ async function sendReceiptPdf(i){
  finally{d.remove()}}
 function shareRP(){if(!RP)return;
  if(navigator.canShare&&navigator.canShare({files:[RP.file]})){navigator.share({files:[RP.file],text:RP.text}).catch(()=>{});return}
- dlBlob(RP.blob,RP.name);toast('تم تنزيل الوصل، أرفقه في محادثة واتساب');waOpen(RP.c,RP.text)}
+ dlBlob(RP.blob,RP.name);toast(RP.done||'تم تنزيل الوصل، أرفقه في محادثة واتساب');waOpen(RP.c,RP.text)}
 function askReceipt(i){const p=S.payments[i],c=S.contracts.find(x=>x.code===p.code)||{};
  $('#dlg').innerHTML=`<h2 style="margin-top:0">تم تسجيل الدفعة ✅</h2><p>${nf(p.amount)} دينار${+c.rent?' ('+mword(p.amount/c.rent)+')':''} من ${esc(c.tenant||p.code)}</p><div class="row"><button class="b" data-wp="${i}">وصل PDF للمستأجر</button><button class="b sec" data-wr="${i}" ${c.phone?'':'disabled'}>رسالة نصية فقط</button><button class="b sec" data-close>إغلاق</button></div>${c.phone?'':'<p class="note">لا يوجد رقم هاتف لهذا المستأجر.</p>'}`;$('#dlg').showModal()}
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4500)}
