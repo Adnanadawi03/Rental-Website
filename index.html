@@ -173,6 +173,20 @@ header button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
  main{padding-bottom:100px}
  #toast{bottom:calc(86px + env(safe-area-inset-bottom,0px))}
 }
+/* ===== أسفل الصفحة ===== */
+body{display:flex;flex-direction:column;min-height:100vh}
+main{width:100%;margin-inline:auto;flex:1 0 auto}
+.ft{margin:32px 16px 16px;padding:24px 16px 18px;text-align:center;color:#fff;background:linear-gradient(135deg,#1b2a4a,#26407a);border-radius:28px}
+.ft img{height:36px}
+.ft p{margin:8px 0 14px;color:#F2B632}
+.ft nav{justify-content:center;flex-wrap:wrap;overflow:visible}
+.ft nav button{background:none;border:0;border-radius:999px;color:#fff;font:inherit;padding:6px 14px;cursor:pointer}
+.ft nav button:hover{background:#ffffff1f}
+.ft small{display:block;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff2e;opacity:.75}
+@media (max-width:860px){
+ main{padding-bottom:12px}
+ .ft{margin:20px 10px calc(90px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body>
@@ -181,6 +195,9 @@ header button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 <nav id="nav"></nav><span class="acts"><span id="sync" role="status"></span><button class="hb" id="bell" aria-label="تفعيل الإشعارات">🔔</button><button class="hb" id="xo" data-logout hidden aria-label="خروج" title="خروج"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="transform:scaleX(-1)"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg></button></span>
 </div></header>
 <main id="app"></main>
+<footer class="ft noprint"><img id="flogo" alt="Renty رنتي"><p>إيجاراتك مرتّبة بمكان واحد</p>
+<nav aria-label="روابط أسفل الصفحة"><button data-tab="dash">لوحة التحكم</button><button data-tab="con">العقود</button><button data-tab="pay">الدفعات</button><button data-tab="own">كشف المالك</button><button data-tab="set">الإعدادات</button></nav>
+<small>© <span id="fyear"></span> Renty. جميع الحقوق محفوظة</small></footer>
 <dialog id="dlg"></dialog>
 <dialog id="lg"></dialog>
 <div id="toast" hidden></div>
@@ -599,6 +616,8 @@ function checkAlerts(force,open){
 setTimeout(checkAlerts,2500);setInterval(checkAlerts,60000);
 (()=>{let n=0;const t=setInterval(()=>{n++;if(!CL||cloudReady||n>40){clearInterval(t);checkAlerts(0,1)}},1000)})();
 try{localStorage.removeItem('rent-navoff')}catch(e){}
+$('#flogo').src=LOGO_W;$('#fyear').textContent=new Date().getFullYear();
+$('.ft').addEventListener('click',e=>{if(e.target.closest('[data-tab]'))setTimeout(()=>scrollTo(0,0))});
 async function exportTenant(code){
  if(!DL||!window.ExcelJS)return toast('التصدير غير متاح هنا');
  const x=all().find(c=>c.code===code);if(!x)return;
