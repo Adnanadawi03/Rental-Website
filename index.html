@@ -543,7 +543,7 @@ if(window.ExcelJS)render();
 /* ===== الحفظ السحابي المجاني (Supabase) ===== */
 const SUPABASE_URL="https://lpdihpqtkozwqgtjgqxv.supabase.co",SUPABASE_KEY="sb_publishable_BBNe3wCKQIEGVycQxqQlJw_YOFmr-0A";
 let CL=null,cloudReady=false,ct=null;
-const sync=t=>{const e=$('#sync');if(!e)return;e.className=/تعذّر/.test(t)?'err':/جارٍ/.test(t)?'busy':'';e.title=t&&!/محفوظ$/.test(t)?t:(t?'محفوظ في السحابة':'');e.textContent=!t?'':/تعذّر/.test(t)?'⚠':/المتصفح فقط/.test(t)?'💾':'☁'};
+const sync=t=>{const e=$('#sync');if(!e)return;e.className=/تعذّر/.test(t)?'err':/جارٍ/.test(t)?'busy':'';e.title=t&&!/محفوظ$/.test(t)?t:(t?'محفوظ في السحابة':'');e.textContent=!t?'':/تعذّر/.test(t)?'⚠':/المتصفح فقط/.test(t)?'💾':'☁';if(e.textContent==='☁')e.innerHTML='<svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>'};
 function openLogin(mode){mode=mode==='up'?'up':'in';const l=$('#lg'),up=mode==='up';
  const mk=(src)=>`<img src="${src}" alt="Renty رنتي" style="height:64px;width:auto;max-width:90%;margin:auto;display:block">`;
  const eye=`<button type="button" class="eye" aria-label="إظهار كلمة المرور" onclick="const i=this.parentNode.querySelector('input');i.type=i.type==='password'?'text':'password'"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button>`;
