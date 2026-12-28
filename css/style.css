@@ -380,3 +380,4 @@ body:not(.landing) .lg-back{display:none}
 .ld-big{display:block;width:min(72%,320px);height:auto;margin:0 auto 26px}
 .ld-big.night,[data-theme=dark] .ld-big.day{display:none}
 [data-theme=dark] .ld-big.night{display:block}
+@media (min-width:701px){.ld-big{width:520px}}
