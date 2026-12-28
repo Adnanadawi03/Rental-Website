@@ -28,19 +28,18 @@
 | `js/` | باقي الوظائف (السحابة، الوصل، العقد، واتساب، الترجمة...)، و`main.js` يشغّل الموقع |
 | `img/` | صور الصفحة التعريفية |
 | `sw.js` و`js/push.js` | الإشعارات |
-| `manifest.webmanifest` و`icon-192.png` و`icon-512.png` | تثبيت الموقع كتطبيق |
-| `supabase.sql` | جدول البيانات وقواعد الحماية |
-| `supabase-push.sql` | جدول أجهزة الإشعارات |
+| `manifest.webmanifest` و`img/icon-192.png` و`img/icon-512.png` | تثبيت الموقع كتطبيق |
+| `supabase/supabase.sql` | جدول البيانات وقواعد الحماية |
+| `supabase/supabase-push.sql` | جدول أجهزة الإشعارات |
 | `supabase/functions/notify/index.ts` | دالة الإرسال اليومي لكل المستخدمين (تُنشر في Supabase) |
-| `supabase-cron.sql` | جدولة الدالة كل يوم داخل Supabase |
-| `optional-github-actions/` | الطريقة القديمة (حساب واحد عبر GitHub Actions)، اختيارية ولا تُستعمل مع الطريقة الجديدة |
+| `supabase/supabase-cron.sql` | جدولة الدالة كل يوم داخل Supabase |
 
 ## الإعداد خطوة بخطوة
 
 ### 1) قاعدة البيانات (Supabase)
 
 1. سجّل في [supabase.com](https://supabase.com) وأنشئ مشروعاً جديداً.
-2. من **SQL Editor** شغّل محتوى `supabase.sql` ثم محتوى `supabase-push.sql`، كلاً مرة واحدة فقط.
+2. من **SQL Editor** شغّل محتوى `supabase/supabase.sql` ثم محتوى `supabase/supabase-push.sql`، كلاً مرة واحدة فقط.
 3. من **Project Settings ثم API** انسخ **Project URL** ومفتاح **anon** (أو `sb_publishable_...`). لا تستخدم مفتاح `service_role` أو `secret` أبداً.
 
 ### 2) ربط الموقع
@@ -79,7 +78,7 @@ const SUPABASE_URL="https://xxxx.supabase.co",SUPABASE_KEY="مفتاح anon";
 
 كل مستخدم يصله تنبيه واحد يومياً يلخّص دفعاته **هو فقط** على أجهزته المسجّلة، دون تخزين أي بريد أو كلمة مرور خارج Supabase.
 
-1. شغّل `supabase-push.sql` في SQL Editor إن لم تفعل.
+1. شغّل `supabase/supabase-push.sql` في SQL Editor إن لم تفعل.
 2. ولّد مفاتيح VAPID بالأمر `npx web-push generate-vapid-keys`، وضع المفتاح **العام** في `js/push.js` داخل `VAPID_PUBLIC`.
 3. في Supabase افتح **Edge Functions ثم Deploy a new function ثم Via Editor**، سمّها `notify` والصق محتوى `supabase/functions/notify/index.ts` واضغط Deploy.
 4. من إعدادات الدالة عطّل **Enforce JWT Verification** (الحماية تتم بسر خاص).
@@ -93,11 +92,11 @@ const SUPABASE_URL="https://xxxx.supabase.co",SUPABASE_KEY="مفتاح anon";
 | `CRON_SECRET` | نص عشوائي طويل تختاره أنت |
 
 6. من **Database ثم Extensions** فعّل `pg_cron` و`pg_net`.
-7. افتح `supabase-cron.sql` وغيّر `PUT_CRON_SECRET_HERE` إلى قيمة `CRON_SECRET`، ثم شغّله في SQL Editor.
+7. افتح `supabase/supabase-cron.sql` وغيّر `PUT_CRON_SECRET_HERE` إلى قيمة `CRON_SECRET`، ثم شغّله في SQL Editor.
 8. اختبر دون إرسال: استدعِ الدالة بالرأس `x-cron-secret` وبالرابط `...functions/v1/notify?dry=1`، فتعيد أعداد المستخدمين والتنبيهات. وللإرسال الفعلي استدعها بدون `dry`.
 9. على الجوال: افتح الموقع وادخل ثم «الإعدادات» ثم **تفعيل على هذا الجهاز**. وفي الآيفون ثبّت الموقع على الشاشة الرئيسية أولاً.
 
-الإرسال اليومي الساعة 9:00 صباحاً بتوقيت عمّان (06:00 UTC). وللتغيير عدّل `cron` في `supabase-cron.sql` وأعد تشغيله. ويُراجَع التنفيذ بالأمر `select * from cron.job_run_details order by start_time desc limit 5;`.
+الإرسال اليومي الساعة 9:00 صباحاً بتوقيت عمّان (06:00 UTC). وللتغيير عدّل `cron` في `supabase/supabase-cron.sql` وأعد تشغيله. ويُراجَع التنفيذ بالأمر `select * from cron.job_run_details order by start_time desc limit 5;`.
 
 **لعدة مستخدمين:** أبقِ التسجيل مفعّلاً من Supabase، وليسجّل كل شخص حسابه ويفعّل الإشعارات من جواله. بياناته وتنبيهاته منفصلة تماماً عن غيره.
 
@@ -110,8 +109,6 @@ const SUPABASE_URL="https://xxxx.supabase.co",SUPABASE_KEY="مفتاح anon";
 - **الخصوصية:** الموقع نفسه عام لمن يعرف رابطه، لكنه يطلب تسجيل دخول، وكل حساب يرى بياناته فقط.
 - **النسخ الاحتياطي:** انسخ نص «نسخة احتياطية» من «الإعدادات» بشكل دوري.
 - **Supabase المجاني:** يتوقف المشروع مؤقتاً بعد أسبوع بلا نشاط، ويعود بزر Restore دون ضياع بيانات.
-- **GitHub Actions:** في المستودعات العامة تتوقف الجدولة بعد 60 يوماً بلا نشاط في المستودع. فإن توقفت التذكيرات فأعد تفعيل الـ workflow من تبويب Actions.
-- **التنبيهات:** قد تتأخر الجدولة على GitHub دقائق عن موعدها أحياناً.
 - **ما لا يفعله النظام:** لا يرسل واتساب تلقائياً، ولا يحسب عمولات أو مصاريف أو تحويلات للملاك.
 
 ## التحديث

@@ -1,6 +1,6 @@
 // الصفحة التعريفية: بتظهر لمن لم يسجّل الدخول
 function showLanding(o=true){const l=$('#land');l.hidden=!o;document.body.classList.toggle('landing',o);
- if(o){l.querySelectorAll('.ld-logo').forEach(i=>i.src=LOGO_W);l.querySelector('.ld-year').textContent=new Date().getFullYear()}}
+ if(o){l.querySelectorAll('.ld-logo').forEach(i=>i.src=LOGO_W);l.querySelector('.ld-big.day').src=LOGO_D;l.querySelector('.ld-big.night').src=LOGO_W;l.querySelector('.ld-year').textContent=new Date().getFullYear()}}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-ft]');if(!t)return;
  document.querySelectorAll('[data-ft]').forEach(b=>b.setAttribute('aria-selected',b===t));
  document.querySelectorAll('.ld-pn figure').forEach((f,i)=>f.hidden=i!==+t.dataset.ft)});

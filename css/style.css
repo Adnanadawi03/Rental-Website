@@ -376,3 +376,7 @@ body:not(.landing) .lg-back{display:none}
 @media (min-width:701px){.dev img{clip-path:inset(0)}}
 #dlg{scrollbar-width:thin;scrollbar-color:#b9c2d6 transparent}
 #dlg{scrollbar-width:thin;scrollbar-color:#b9c2d6 transparent}
+/* اللوغو الكبير بصفحة البداية */
+.ld-big{display:block;width:min(72%,320px);height:auto;margin:0 auto 26px}
+.ld-big.night,[data-theme=dark] .ld-big.day{display:none}
+[data-theme=dark] .ld-big.night{display:block}
