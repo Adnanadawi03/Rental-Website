@@ -20,3 +20,9 @@ document.addEventListener('click',e=>{const m=$('#umenu'),b=$('#ubtn');
  if(e.target.closest('#ubtn'))m.hidden=!m.hidden;else if(!e.target.closest('#umenu'))m.hidden=true;
  b.setAttribute('aria-expanded',!m.hidden)},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#umenu').hidden=true});
+// قائمة الحساب بصفحة البداية: دخول وتغيير الوضع
+$('#ltheme').onclick=()=>$('#theme').click();
+document.addEventListener('click',e=>{const m=$('#lmenu'),b=$('#lbtn');
+ if(e.target.closest('#lbtn'))m.hidden=!m.hidden;else if(!e.target.closest('#lmenu')||e.target.closest('[data-go-login]'))m.hidden=true;
+ b.setAttribute('aria-expanded',!m.hidden)},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#lmenu').hidden=true});

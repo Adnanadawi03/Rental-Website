@@ -14,11 +14,11 @@
 <link rel="icon" type="image/png" href="img/icon-192.png?v=5">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem('renty-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body data-page="own">
 <div id="land" class="noprint" hidden>
-<div class="ld-bar"><img class="ld-logo" alt="Renty رنتي"><div class="lang" data-lang><button type="button" class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="اللغة / Language"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>AR</b><i>▾</i></button><div class="lang-menu" hidden><button type="button" data-lv="ar">العربية</button><button type="button" data-lv="en">English</button></div></div><button type="button" class="ld-btn ghost" data-go-login="in">دخول</button></div>
+<div class="ld-bar"><img class="ld-logo" alt="Renty رنتي"><div class="lang" data-lang><button type="button" class="lang-btn" aria-haspopup="true" aria-expanded="false" aria-label="اللغة / Language"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg><b>AR</b><i>▾</i></button><div class="lang-menu" hidden><button type="button" data-lv="ar">العربية</button><button type="button" data-lv="en">English</button></div></div><div class="user"><button type="button" id="lbtn" aria-label="الحساب" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></button><div id="lmenu" hidden><button class="hb" type="button" data-go-login="in">دخول</button><button class="hb" id="ltheme" type="button"></button></div></div></div>
 <section class="ld-hero"><img class="ld-big day" alt="Renty رنتي"><img class="ld-big night" alt="Renty رنتي"><h1>إدارة إيجاراتك صارت أسهل</h1><p>رنتي بيجمع شققك ومستأجرينك ودفعاتك بمكان واحد، من الكمبيوتر أو الجوال.</p>
 <div class="ld-cta"><button type="button" class="ld-btn" data-go-login="up">إنشاء حساب</button><button type="button" class="ld-btn ghost" data-trial>تجربة الموقع بدون حساب</button></div></section>
 <section class="ld-tabs"><div class="ld-tl" role="tablist"><button type="button" role="tab" data-ft="0" aria-selected="true">لوحة تحكم</button><button type="button" role="tab" data-ft="1" aria-selected="false">العقود</button><button type="button" role="tab" data-ft="2" aria-selected="false">الدفعات</button><button type="button" role="tab" data-ft="3" aria-selected="false">وصل PDF</button><button type="button" role="tab" data-ft="4" aria-selected="false">التذكيرات</button><button type="button" role="tab" data-ft="5" aria-selected="false">كشف المالك</button></div><div class="ld-pn"><figure><figcaption>الإشغال والمتأخرات والمستحق قريباً بنظرة وحدة.</figcaption><div class="dev"><picture><source media="(min-width:701px)" srcset="img/screen-d52356a3.webp"><img src="img/phone-dashboard.webp" alt="لوحة تحكم"></picture></div></figure><figure hidden><figcaption>الإيجار ودورة الدفع وتواريخ كل عقد.</figcaption><div class="dev"><picture><source media="(min-width:701px)" srcset="img/screen-09d35b9d.webp"><img src="img/phone-contracts.webp" alt="العقود"></picture></div></figure><figure hidden><figcaption>الدفعات الجزئية بتنحسب لحالها.</figcaption><div class="dev"><picture><source media="(min-width:701px)" srcset="img/screen-2ff622ad.webp"><img src="img/phone-payments.webp" alt="الدفعات"></picture></div></figure><figure hidden><figcaption>مع توقيع المالك، وجاهزين للمشاركة على واتساب.</figcaption><div class="dev"><picture><source media="(min-width:701px)" srcset="img/screen-a950f4b3.webp"><img src="img/screen-b5e0441d.webp" alt="وصل PDF"></picture></div></figure><figure hidden><figcaption>إشعار على الجوال قبل موعد الدفعة.</figcaption><div class="dev"><picture><source media="(min-width:701px)" srcset="img/screen-41f78dfb.webp"><img src="img/screen-395f608c.webp" alt="التذكيرات"></picture></div></figure><figure hidden><figcaption>حساب لكل مالك حسب السنة، وقابل للطباعة.</figcaption><div class="dev"><picture><source media="(min-width:701px)" srcset="img/screen-28003971.webp"><img src="img/phone-owner.webp" alt="كشف المالك"></picture></div></figure></div></section>
@@ -43,30 +43,30 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/state.js?v=10"></script>
-<script src="js/utils.js?v=10"></script>
-<script src="js/render.js?v=10"></script>
-<script src="js/pages/dashboard.js?v=10"></script>
-<script src="js/pages/contracts.js?v=10"></script>
-<script src="js/pages/payments.js?v=10"></script>
-<script src="js/pages/owner-statement.js?v=10"></script>
-<script src="js/pages/settings.js?v=10"></script>
-<script src="js/demo-data.js?v=10"></script>
-<script src="js/events.js?v=10"></script>
-<script src="js/whatsapp.js?v=10"></script>
-<script src="js/admin-lock.js?v=10"></script>
-<script src="js/receipt-data.js?v=10"></script>
-<script src="js/signatures.js?v=10"></script>
-<script src="js/logos.js?v=10"></script>
-<script src="js/receipt-pdf.js?v=10"></script>
-<script src="js/contract-pdf.js?v=10"></script>
-<script src="js/excel-export.js?v=10"></script>
-<script src="js/demo-mode.js?v=10"></script>
-<script src="js/pages/landing-login.js?v=10"></script>
-<script src="js/cloud.js?v=10"></script>
-<script src="js/notifications.js?v=10"></script>
-<script src="js/main.js?v=10"></script>
-<script src="js/push.js?v=10"></script>
-<script src="js/i18n.js?v=10"></script>
+<script src="js/state.js?v=13"></script>
+<script src="js/utils.js?v=13"></script>
+<script src="js/render.js?v=13"></script>
+<script src="js/pages/dashboard.js?v=13"></script>
+<script src="js/pages/contracts.js?v=13"></script>
+<script src="js/pages/payments.js?v=13"></script>
+<script src="js/pages/owner-statement.js?v=13"></script>
+<script src="js/pages/settings.js?v=13"></script>
+<script src="js/demo-data.js?v=13"></script>
+<script src="js/events.js?v=13"></script>
+<script src="js/whatsapp.js?v=13"></script>
+<script src="js/admin-lock.js?v=13"></script>
+<script src="js/receipt-data.js?v=13"></script>
+<script src="js/signatures.js?v=13"></script>
+<script src="js/logos.js?v=13"></script>
+<script src="js/receipt-pdf.js?v=13"></script>
+<script src="js/contract-pdf.js?v=13"></script>
+<script src="js/excel-export.js?v=13"></script>
+<script src="js/demo-mode.js?v=13"></script>
+<script src="js/pages/landing-login.js?v=13"></script>
+<script src="js/cloud.js?v=13"></script>
+<script src="js/notifications.js?v=13"></script>
+<script src="js/main.js?v=13"></script>
+<script src="js/push.js?v=13"></script>
+<script src="js/i18n.js?v=13"></script>
 </body>
 </html>
