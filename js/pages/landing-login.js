@@ -13,6 +13,7 @@ function openLogin(mode){mode=mode==='up'?'up':'in';const l=$('#lg'),up=mode==='
  l.innerHTML=head+`<div class="lg-body">`+fld('em','البريد الإلكتروني','email','username')+fld('pw','كلمة المرور (6 أحرف على الأقل)','password',up?'new-password':'current-password')+(up?fld('pw2','تأكيد كلمة المرور','password','new-password'):'')+`<p class="lg-err" id="lerr"></p><button type="button" class="lg-btn" data-login="${mode}">${up?'إنشاء الحساب':'دخول'}</button><button type="button" class="lg-demo" data-trial>تجربة الموقع بدون حساب</button><button type="button" class="lg-back" data-lgback>رجوع للصفحة التعريفية</button><p class="lg-sw">${up?'عندك حساب؟':'ما عندك حساب؟'} <button type="button" class="lnk" data-lmode="${up?'in':'up'}">${up?'تسجيل الدخول':'أنشئ حساباً'}</button></p><p class="lg-ft">Renty Jordan · رِنتي</p></div><button type="button" class="lg-x${up?' up':''}" data-lgback aria-label="إغلاق">✕</button>`;
  l.onclick=e=>{const x=e.target.closest('[data-lmode]');if(x)openLogin(x.dataset.lmode);else if(e.target.closest('[data-lgback]'))l.close()};
  l.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')authGo(up?'up':'in')};
+ l.classList.toggle('signup',up);
  if(!l.open)l.showModal()}
 async function authGo(m){const e=$('#em').value.trim(),p=$('#pw').value,A=CL.sb.auth;
  if(m==='up'){const c=$('#pw2');if(c&&c.value!==p){$('#lerr').textContent='كلمتا المرور غير متطابقتين';return}}

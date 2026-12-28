@@ -48,6 +48,7 @@ const D={};
 العقود|Contracts
 الدفعات|Payments
 كشف المالك|Statement
+طباعة الكشف|Print statement
 الإعدادات|Settings
 Renty. جميع الحقوق محفوظة|Renty. All rights reserved
 نقداً|Cash

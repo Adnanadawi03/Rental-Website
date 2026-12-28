@@ -414,26 +414,52 @@ body:not(.landing) .lg-back{display:none}
  #land>.ld-bar{min-height:64px;padding:8px;box-shadow:0 6px 18px #0004}
  #land .ld-bar .ld-logo{height:32px;margin-inline-start:14px}
 }
-/* نافذة الدخول: أصغر، بدون شريط تمرير، ومع زر إغلاق */
-#lg{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);scrollbar-width:none}
-#lg::-webkit-scrollbar{display:none}
-#lg .lg-top{padding:18px 56px 10px}
-#lg .lg-top img{height:48px!important}
-#lg .lg-top .s{font-size:16px;margin-top:6px}
-#lg .lg-top .t{font-size:22px}
-#lg .lg-top.up{padding-bottom:16px}
-#lg .lg-body{padding:4px 28px 16px}
-#lg .fld{margin-top:18px}
-#lg .fld input{height:46px}
-#lg .eye{top:11px}
-#lg .lg-err{margin:6px 0 0}
-#lg .lg-btn{margin-top:2px;height:42px}
-#lg .lg-demo{margin-top:8px;height:38px}
-#lg .lg-sw{margin-top:12px}
-#lg .lg-back,#lg .lg-ft{display:none}
-#lg .lg-x{position:absolute;top:12px;inset-inline-start:12px;z-index:3;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font-size:16px;line-height:1;cursor:pointer}
+/* نافذة الدخول: زر إغلاق */
+#lg .lg-x{position:absolute;top:12px;inset-inline-start:12px;z-index:3;display:grid;place-items:center;width:36px;height:36px;margin:0;padding:0;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink);font-size:16px;line-height:1;cursor:pointer}
 #lg .lg-x.up{color:#fff;border-color:#ffffff66}
 :root[data-theme="dark"] #lg .lg-x.up{color:var(--ink);border-color:var(--line)}
 #lg .lg-x:hover{background:#8883}
-#lg .lg-x{display:grid;place-items:center;padding:0;width:36px;min-width:0;height:36px;margin:0;box-shadow:none}
-@media (max-width:640px){#lg .lg-top{padding:56px 14px 10px}#lg .lg-top.up{padding-bottom:14px}}
+/* إنشاء الحساب: نافذة أعرض بقسمين بدون سحب */
+#lg.signup{max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+@media (min-width:641px){
+ #lg.signup{width:min(780px,94vw)}
+ #lg.signup[open]{display:grid;grid-template-columns:320px 1fr}
+ #lg.signup .lg-top{display:flex;flex-direction:column;justify-content:center}
+ #lg.signup .lg-body{padding:40px 36px 18px}
+ #lg.signup .fld:first-child{margin-top:12px}
+ #lg.signup .lg-ft{margin-top:10px}
+ #lg.signup .lg-lang .lang-btn{color:var(--ink);border-color:var(--line)}
+}
+@media (max-width:640px){
+ #lg.signup .lg-top{padding:52px 16px 12px}
+ #lg.signup .lg-top img{height:46px!important}
+ #lg.signup .lg-top .s{font-size:16px;margin-top:6px}
+ #lg.signup .lg-top .t{font-size:22px}
+ #lg.signup .fld{margin-top:18px}
+ #lg.signup .fld input{height:46px}
+ #lg.signup .eye{top:11px}
+ #lg.signup .lg-sw{margin-top:10px}
+ #lg.signup .lg-ft{display:none}
+}
+/* طباعة كشف المالك */
+.pr-head{display:none}
+@page{size:A4 landscape;margin:10mm}
+@media print{
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ :root{padding:0}
+ header,.ft,#nav,#dbar,#toast,#land,.noprint,body::before{display:none!important}
+ body{display:block;min-height:0;background:#fff;font-size:11px}
+ main{max-width:none;width:100%;padding:0}
+ .pr-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:10px;margin-bottom:12px;border-bottom:3px solid #F2B632}
+ .pr-head img{height:44px}
+ .pr-head div{display:flex;gap:14px;align-items:baseline}
+ .pr-head b{font-size:18px}
+ .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+ .card{box-shadow:none;border:1px solid #d5dae6;border-radius:10px;padding:8px 12px}
+ .tw{overflow:visible;box-shadow:none;border:1px solid #d5dae6;border-radius:10px}
+ .tw table{min-width:0;width:100%}
+ .tw th,.tw td{padding:5px 6px;font-size:11px;white-space:normal}
+ .tw tr{break-inside:avoid}
+ h2{break-after:avoid;font-size:14px}
+}
+@media (min-width:641px){:root #lg.signup .lg-lang.lang .lang-btn{color:var(--ink);border-color:var(--line)}}
