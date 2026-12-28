@@ -22,8 +22,12 @@
 
 | الملف | وظيفته |
 |---|---|
-| `index.html` | الموقع كله |
-| `sw.js` و`push.js` | الإشعارات |
+| `index.html` و`contracts.html` و`payments.html` و`owner.html` و`settings.html` | ملف لكل صفحة (الهيدر والفوتر مكررين فيها) |
+| `css/style.css` | التصميم كله |
+| `js/pages/` | ملف لكل صفحة: لوحة التحكم، العقود، الدفعات، كشف المالك، الإعدادات، الدخول |
+| `js/` | باقي الوظائف (السحابة، الوصل، العقد، واتساب، الترجمة...)، و`main.js` يشغّل الموقع |
+| `img/` | صور الصفحة التعريفية |
+| `sw.js` و`js/push.js` | الإشعارات |
 | `manifest.webmanifest` و`icon-192.png` و`icon-512.png` | تثبيت الموقع كتطبيق |
 | `supabase.sql` | جدول البيانات وقواعد الحماية |
 | `supabase-push.sql` | جدول أجهزة الإشعارات |
@@ -41,7 +45,7 @@
 
 ### 2) ربط الموقع
 
-افتح `index.html` وابحث عن السطر التالي، وضع القيمتين بين علامتي الاقتباس:
+افتح `js/cloud.js` وابحث عن السطر التالي، وضع القيمتين بين علامتي الاقتباس:
 
 ```js
 const SUPABASE_URL="https://xxxx.supabase.co",SUPABASE_KEY="مفتاح anon";
@@ -76,7 +80,7 @@ const SUPABASE_URL="https://xxxx.supabase.co",SUPABASE_KEY="مفتاح anon";
 كل مستخدم يصله تنبيه واحد يومياً يلخّص دفعاته **هو فقط** على أجهزته المسجّلة، دون تخزين أي بريد أو كلمة مرور خارج Supabase.
 
 1. شغّل `supabase-push.sql` في SQL Editor إن لم تفعل.
-2. ولّد مفاتيح VAPID بالأمر `npx web-push generate-vapid-keys`، وضع المفتاح **العام** في `push.js` داخل `VAPID_PUBLIC`.
+2. ولّد مفاتيح VAPID بالأمر `npx web-push generate-vapid-keys`، وضع المفتاح **العام** في `js/push.js` داخل `VAPID_PUBLIC`.
 3. في Supabase افتح **Edge Functions ثم Deploy a new function ثم Via Editor**، سمّها `notify` والصق محتوى `supabase/functions/notify/index.ts` واضغط Deploy.
 4. من إعدادات الدالة عطّل **Enforce JWT Verification** (الحماية تتم بسر خاص).
 5. من **Edge Functions ثم Secrets** أضف:
