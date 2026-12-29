@@ -463,3 +463,4 @@ body:not(.landing) .lg-back{display:none}
  h2{break-after:avoid;font-size:14px}
 }
 @media (min-width:641px){:root #lg.signup .lg-lang.lang .lang-btn{color:var(--ink);border-color:var(--line)}}
+#lg .lg-back{display:none}
