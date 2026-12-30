@@ -7,12 +7,17 @@ function initCloud(){
  $('#lg').addEventListener('cancel',e=>e.preventDefault());
  CL={sb:window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY),uid:null};
  CL.sb.auth.onAuthStateChange((ev,ses)=>setTimeout(()=>onUser(ses&&ses.user),0))}
+// بيانات المتصفح مربوطة بصاحبها: لا تظهر ولا تُرفع لحساب آخر
+function wipeLocal(){try{localStorage.removeItem(KEY);localStorage.removeItem('renty-owner');sessionStorage.removeItem('renty-dirty')}catch(e){}S=JSON.parse(JSON.stringify(DEF));admUntil=0}
+function forgetLocal(){try{if(localStorage.getItem('renty-owner')&&!sessionStorage.getItem('renty-dirty'))wipeLocal()}catch(e){}}
+function claimLocal(uid){try{const o=localStorage.getItem('renty-owner');if(o&&o!==uid){wipeLocal();render()}localStorage.setItem('renty-owner',uid)}catch(e){}}
 async function onUser(u){
  if(DEMO)return;
- if(!u){cloudReady=false;CL.uid=null;$('#xo').hidden=true;sync('');showLanding();return}
+ if(!u){forgetLocal();cloudReady=false;CL.uid=null;$('#xo').hidden=true;sync('');showLanding();return}
  if(CL.uid===u.id)return;
  showLanding(false);CL.uid=u.id;$('#mail').textContent=u.email||'';if($('#lg').open)$('#lg').close();
  $('#xo').hidden=false;sync('جارٍ التحميل...');
+ claimLocal(u.id);
  let dirty=false;try{dirty=sessionStorage.getItem('renty-dirty')===u.id}catch(e){}
  if(dirty){cloudReady=true;await cloudPush();return}
  const {data,error}=await CL.sb.from('rent_data').select('json').eq('user_id',u.id).maybeSingle();

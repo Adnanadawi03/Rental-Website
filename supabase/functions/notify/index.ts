@@ -1,6 +1,6 @@
 // دالة Supabase Edge: ترسل لكل مستخدم تنبيهات دفعاته (من بياناته هو) على أجهزته المسجّلة.
 // تُشغَّل يومياً من pg_cron (انظر supabase/supabase-cron.sql). الأسرار: VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT, CRON_SECRET
-import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { createClient } from "npm:@supabase/supabase-js@2.120.0";
 import webpush from "npm:web-push@3.6.7";
 
 const SB_URL = Deno.env.get("SUPABASE_URL")!;
@@ -55,6 +55,10 @@ function digest(S: any, t: string) {
   return { late: late.length, soon: soon.length, lines };
 }
 
+// نرسل فقط لخدمات الإشعارات المعروفة، حتى لا تُستعمل الدالة لضرب روابط عشوائية
+const PUSH_HOSTS = /(^|\.)(fcm\.googleapis\.com|push\.services\.mozilla\.com|notify\.windows\.com|push\.apple\.com)$/;
+const okEndpoint = (e: string) => { try { const u = new URL(e); return u.protocol === "https:" && PUSH_HOSTS.test(u.hostname); } catch { return false; } };
+
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { "Content-Type": "application/json" } });
 
@@ -84,7 +88,8 @@ Deno.serve(async (req) => {
     if (!devices?.length) continue;
     stats.users++;
     let S: any; try { S = JSON.parse(row.json); } catch { continue; }
-    const d = digest(S, t);
+    // بيانات تالفة عند مستخدم واحد لا توقف إشعارات الباقين
+    let d: ReturnType<typeof digest>; try { d = digest(S, t); } catch { stats.failed++; continue; }
     if (!d.lines.length) continue;
     stats.withAlerts++;
     if (dry) continue;
@@ -93,6 +98,7 @@ Deno.serve(async (req) => {
     const shown = d.lines.slice(0, 6), more = d.lines.length - shown.length;
     const payload = JSON.stringify({ title, body: shown.join("\n") + (more > 0 ? `\nو${more} أخرى...` : ""), tag: "rent-daily" });
     for (const dev of devices) {
+      if (!okEndpoint(dev.sub?.endpoint)) { stats.failed++; continue; }
       try { await webpush.sendNotification(dev.sub, payload, { TTL: 86400 }); stats.sent++; }
       catch (e: any) {
         if (e?.statusCode === 404 || e?.statusCode === 410) {

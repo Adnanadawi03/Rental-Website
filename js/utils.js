@@ -30,3 +30,15 @@ const opts=(a,v)=>`<option value="">اختر</option>`+a.map(x=>`<option ${Strin
 const yearOpts=()=>{let h='';for(let y=2024;y<=2035;y++)h+=`<option ${y==S.year?'selected':''}>${y}</option>`;return h};
 
 function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,4500)}
+
+// يرفض النسخة الاحتياطية إذا كانت قيمها مش بالشكل المتوقع
+function checkBackup(d){
+ const obj=o=>o&&typeof o==='object'&&!Array.isArray(o),need=v=>{if(!v)throw new Error('bad backup')};
+ const num=v=>v==null||v===''||(Number.isFinite(+v)&&+v>=0),date=v=>!v||/^\d{4}-\d{2}-\d{2}$/.test(v);
+ need(obj(d)&&Array.isArray(d.contracts)&&Array.isArray(d.payments));
+ d.contracts.forEach(c=>need(obj(c)&&num(c.rent)&&num(c.cycle)&&date(c.start)&&date(c.end)&&date(c.firstDue)));
+ d.payments.forEach(x=>need(obj(x)&&x.date&&date(x.date)&&num(x.amount)));
+ if(d.lists!==undefined)need(obj(d.lists)&&['buildings','owners','methods','cycles'].every(k=>Array.isArray(d.lists[k])));
+ if(d.lists)need(d.lists.cycles.every(num));
+ ['alertPay','alertContract','lateEvery','year'].forEach(k=>need(num(d[k])));
+ return d}

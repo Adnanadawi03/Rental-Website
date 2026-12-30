@@ -22,7 +22,7 @@ document.addEventListener('click',e=>{
  if(d.trial!==undefined){startDemo();return}
  if(d.login){authGo(d.login);return}
  if(d.logout!==undefined&&DEMO){DEMO=false;location.href='./';return}
- if(d.logout!==undefined){admUntil=0;try{sessionStorage.removeItem('renty-dirty');localStorage.removeItem(KEY)}catch(x){}S=JSON.parse(JSON.stringify(DEF));CL.sb.auth.signOut();return}
+ if(d.logout!==undefined){logout();return}
  if(d.tab){if(d.tab==='set'&&DEMO){toast('الإعدادات غير متاحة بالوضع التجريبي');return}if(d.tab==='set'&&!admOk()){askAdmin();return}tab=d.tab;render();return}
  if(d.go){if(d.go==='set'&&DEMO){toast('الإعدادات غير متاحة بالوضع التجريبي');return}if(d.go==='set'&&!admOk()){askAdmin();return}tab=d.go;render();return}
  if(d.edit!==undefined){openEdit(d.edit);return}
@@ -37,8 +37,7 @@ document.addEventListener('click',e=>{
  if(d.addl){const v=$('#add-'+d.addl).value.trim();if(v&&!S.lists[d.addl].includes(v)){S.lists[d.addl].push(d.addl==='cycles'?+v:v);save();render()}return}
  if(d.rml){const[k,i]=d.rml.split(':');S.lists[k].splice(+i,1);save();render();return}
  if(d.alerts!==undefined){S.alertPay=+$('#ap').value||7;S.alertContract=+$('#ac').value||60;S.lateEvery=+$('#al').value;save();render();return}
- if(d.restore!==undefined){try{S=Object.assign({},DEF,JSON.parse($('#bk').value));save();render()}catch(x){$('#bmsg').textContent='النص غير صالح'}return}
- if(d.demo!==undefined){demo();return}
+ if(d.restore!==undefined){try{S=Object.assign({},JSON.parse(JSON.stringify(DEF)),checkBackup(JSON.parse($('#bk').value)));save();render()}catch(x){$('#bmsg').textContent='النص غير صالح'}return}
  if(d.reset!==undefined){S=JSON.parse(JSON.stringify(DEF));save();render()}
 });
 function pd(t){const m=String(t).trim().match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/);if(!m)return '';const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(y,mo-1,d);if(dt.getFullYear()!==y||dt.getMonth()!==mo-1||dt.getDate()!==d)return '';return y+'-'+p(mo)+'-'+p(d)}
@@ -48,3 +47,9 @@ document.addEventListener('change',e=>{const d=e.target.dataset;
  if(d.owner!==undefined){S.owner=e.target.value;save();render()}
  if(d.oy!==undefined){S.oy=e.target.value;save();render()}
  if(d.pf!==undefined){pf=e.target.value;render()}});
+// الخروج: احفظ المعلّق، أوقف إشعارات هذا الجهاز، ثم امسح البيانات المحلية
+async function logout(){
+ await cloudFlush();
+ try{const r=await navigator.serviceWorker?.getRegistration(),sub=await r?.pushManager?.getSubscription();
+  if(sub){await CL.sb.from('push_subs').delete().eq('user_id',CL.uid).eq('endpoint',sub.endpoint);await sub.unsubscribe()}}catch(e){}
+ wipeLocal();await CL.sb.auth.signOut()}

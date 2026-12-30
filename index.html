@@ -2,6 +2,8 @@
 <html data-theme="light" lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://lpdihpqtkozwqgtjgqxv.supabase.co wss://lpdihpqtkozwqgtjgqxv.supabase.co; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>رِنتي | Renty Jordan</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1b2a4a">
@@ -13,8 +15,8 @@
 <link rel="icon" href="img/favicon.ico?v=5" sizes="any">
 <link rel="icon" type="image/png" href="img/icon-192.png?v=5">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
-<script>try{if(localStorage.getItem('renty-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
-<link rel="stylesheet" href="css/style.css?v=19">
+<script src="js/theme.js?v=21"></script>
+<link rel="stylesheet" href="css/style.css?v=21">
 </head>
 <body data-page="dash">
 <div id="land" class="noprint" hidden>
@@ -39,34 +41,33 @@
 <dialog id="dlg"></dialog>
 <dialog id="lg"></dialog>
 <div id="toast" hidden></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
-<script src="js/state.js?v=19"></script>
-<script src="js/utils.js?v=19"></script>
-<script src="js/render.js?v=19"></script>
-<script src="js/pages/dashboard.js?v=19"></script>
-<script src="js/pages/contracts.js?v=19"></script>
-<script src="js/pages/payments.js?v=19"></script>
-<script src="js/pages/owner-statement.js?v=19"></script>
-<script src="js/pages/settings.js?v=19"></script>
-<script src="js/demo-data.js?v=19"></script>
-<script src="js/events.js?v=19"></script>
-<script src="js/whatsapp.js?v=19"></script>
-<script src="js/admin-lock.js?v=19"></script>
-<script src="js/receipt-data.js?v=19"></script>
-<script src="js/signatures.js?v=19"></script>
-<script src="js/logos.js?v=19"></script>
-<script src="js/receipt-pdf.js?v=19"></script>
-<script src="js/contract-pdf.js?v=19"></script>
-<script src="js/excel-export.js?v=19"></script>
-<script src="js/demo-mode.js?v=19"></script>
-<script src="js/pages/landing-login.js?v=19"></script>
-<script src="js/cloud.js?v=19"></script>
-<script src="js/notifications.js?v=19"></script>
-<script src="js/main.js?v=19"></script>
-<script src="js/push.js?v=19"></script>
-<script src="js/i18n.js?v=19"></script>
+<script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js" integrity="sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@4.2.1/dist/jspdf.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+<script src="js/state.js?v=21"></script>
+<script src="js/utils.js?v=21"></script>
+<script src="js/render.js?v=21"></script>
+<script src="js/pages/dashboard.js?v=21"></script>
+<script src="js/pages/contracts.js?v=21"></script>
+<script src="js/pages/payments.js?v=21"></script>
+<script src="js/pages/owner-statement.js?v=21"></script>
+<script src="js/pages/settings.js?v=21"></script>
+<script src="js/events.js?v=21"></script>
+<script src="js/whatsapp.js?v=21"></script>
+<script src="js/admin-lock.js?v=21"></script>
+<script src="js/receipt-data.js?v=21"></script>
+<script src="js/signatures.js?v=21"></script>
+<script src="js/logos.js?v=21"></script>
+<script src="js/receipt-pdf.js?v=21"></script>
+<script src="js/contract-pdf.js?v=21"></script>
+<script src="js/excel-export.js?v=21"></script>
+<script src="js/demo-mode.js?v=21"></script>
+<script src="js/pages/landing-login.js?v=21"></script>
+<script src="js/cloud.js?v=21"></script>
+<script src="js/notifications.js?v=21"></script>
+<script src="js/main.js?v=21"></script>
+<script src="js/push.js?v=21"></script>
+<script src="js/i18n.js?v=21"></script>
 </body>
 </html>

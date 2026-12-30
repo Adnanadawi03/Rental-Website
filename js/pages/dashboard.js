@@ -5,7 +5,7 @@ function dash(){
  const m=Array(12).fill(0);S.payments.filter(x=>x.date.startsWith(S.year)).forEach(x=>m[+x.date.slice(5,7)-1]+=+x.amount);const mx=Math.max(...m,1);
  const up=rented.filter(x=>x.next).sort((x,y)=>x.left-y.left).slice(0,10);
  const owners=S.lists.owners.slice(0,10).map(n=>{const f=a.filter(x=>x.owner===n),r=f.filter(x=>x.tenant);return`<tr><td>${esc(n)}</td><td>${f.length}</td><td>${r.length}</td><td>${f.length-r.length}</td><td>${nf(r.reduce((s,x)=>s+(+x.rent||0),0))}</td><td>${nf(r.reduce((s,x)=>s+(+x.rent||0),0)*12)}</td><td>${nf(f.reduce((s,x)=>s+x.yr,0))}</td></tr>`}).join('');
- if(!S.contracts.length)return`<div class="empty card"><p><b style="font-size:18px">ابدأ بإضافة العمارات والملاك ثم الشقق</b></p><p>١) من «الإعدادات» أضف العمارات والملاك. ٢) من «العقود» أضف شقة. ٣) سجّل الدفعات من «سجل الدفعات».</p><div class="row" style="justify-content:center"><button class="b" data-go="set">فتح الإعدادات</button><button class="b sec" data-demo>تحميل بيانات تجريبية</button></div></div>`;
+ if(!S.contracts.length)return`<div class="empty card"><p><b style="font-size:18px">ابدأ بإضافة العمارات والملاك ثم الشقق</b></p><p>١) من «الإعدادات» أضف العمارات والملاك. ٢) من «العقود» أضف شقة. ٣) سجّل الدفعات من «سجل الدفعات».</p><div class="row" style="justify-content:center"><button class="b" data-go="set">فتح الإعدادات</button></div></div>`;
  const stat=(t,v,sub,c)=>`<div class="st ${c||''}"><small>${t}</small><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
  return`<div class="dh">
  <div class="dh-top"><h1>لوحة التحكم</h1><label>السنة <select data-year>${yearOpts()}</select></label></div>

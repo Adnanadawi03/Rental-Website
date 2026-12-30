@@ -50,6 +50,8 @@
 const SUPABASE_URL="https://xxxx.supabase.co",SUPABASE_KEY="مفتاح anon";
 ```
 
+إذا غيّرت المشروع فغيّر رابطه أيضاً في سطر `Content-Security-Policy` داخل ملفات HTML الخمسة.
+
 المفتاح العام ليس سراً، والحماية تأتي من سياسات RLS الموجودة في ملفات SQL.
 
 ### 3) النشر على GitHub Pages
