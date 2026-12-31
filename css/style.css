@@ -475,3 +475,16 @@ body:not(.landing) .lg-back{display:none}
 .ld-reach{margin-top:44px;padding:26px 16px;text-align:center;border-radius:28px;background:linear-gradient(135deg,#1b2a4a,#26407a);color:#fff;scroll-margin:80px}
 #land .ld-reach h2{display:block;margin:0 0 6px;color:#fff;font-size:24px;text-align:center}
 .ld-reach p{margin:0 0 16px;color:#F2B632}
+/* تواصل معنا: بطاقات مرتبة */
+#land .ld-reach{padding:8px 0;background:none;color:var(--ink)}
+#land .ld-reach h2{color:var(--ink)}
+.ld-reach p{color:var(--mut);margin-bottom:20px}
+.ld-reach .ld-contact{margin:0}
+.ld-reach .ld-contact div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;max-width:760px;margin-inline:auto}
+.ld-reach .ld-contact a{display:flex;flex-direction:column;align-items:center;gap:10px;width:auto;height:auto;padding:18px 8px 14px;border-radius:20px;background:var(--surf);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:700}
+.ld-reach .ld-contact a::after{content:attr(aria-label)}
+.ld-reach .ld-contact svg{box-sizing:border-box;width:48px;height:48px;padding:12px;border-radius:50%;background:#1b2a4a;color:#F2B632}
+.ld-reach .ld-contact a:hover,.ld-reach .ld-contact a:focus-visible{background:var(--surf);color:var(--ink);border-color:#F2B632}
+@media(max-width:600px){.ld-reach .ld-contact div{grid-template-columns:repeat(6,1fr)}
+ .ld-reach .ld-contact a{grid-column:span 2}.ld-reach .ld-contact a:nth-child(n+4){grid-column:span 3}}
+.ld-ft .ld-contact{display:none}
