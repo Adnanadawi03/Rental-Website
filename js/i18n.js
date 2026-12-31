@@ -167,6 +167,23 @@ Renty. جميع الحقوق محفوظة|Renty. All rights reserved
 إظهار كلمة المرور|Show password
 إنشاء حساب|Create account
 أنشئ حسابك في Renty|Create your Renty account
+تواصل معنا|Contact us
+بدك حساب أو عندك سؤال؟ راسلنا|Need an account or have a question? Message us
+سجّل دخولك بالحساب اللي بيوصلك|Sign in with the account you receive
+اتصال|Call
+واتساب|WhatsApp
+إنستغرام|Instagram
+فيسبوك|Facebook
+أول دخول|First sign-in
+غيّر كلمة المرور المؤقتة|Change your temporary password
+كلمة المرور الجديدة (8 أحرف على الأقل)|New password (at least 8 characters)
+حفظ ومتابعة|Save and continue
+تسجيل الخروج|Sign out
+8 أحرف على الأقل|At least 8 characters
+كلمتا المرور غير متطابقتين|Passwords do not match
+جارٍ الحفظ...|Saving...
+اختر كلمة مرور غير المؤقتة|Choose a password other than the temporary one
+الحساب غير مؤكد، تواصل مع مدير الموقع|Account not confirmed, contact the site admin
 تسجيل الدخول|Sign in
 أهلاً بعودتك|Welcome back
 البريد الإلكتروني|Email
