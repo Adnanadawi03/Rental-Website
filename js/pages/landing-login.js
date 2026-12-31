@@ -12,9 +12,9 @@ function lgOpen(title,sub,fields,onEnter){const l=$('#lg');
  l.innerHTML=`<div class="lg-top">${lgLogo()}<div class="s">${title}</div><div class="t">${sub}</div></div><div class="lg-body">${fields}</div>`;
  l.classList.remove('signup');l.onkeydown=e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();onEnter()}};
  if(!l.open)l.showModal();return l}
-function openLogin(){const l=lgOpen('تسجيل الدخول','أهلاً بعودتك',fld('em','البريد الإلكتروني','email','username')+fld('pw','كلمة المرور','password','current-password')+`<p class="lg-err" id="lerr"></p><button type="button" class="lg-btn" data-login="in">دخول</button><button type="button" class="lg-demo" data-trial>تجربة الموقع بدون حساب</button><button type="button" class="lg-back" data-lgback>رجوع للصفحة التعريفية</button><p class="lg-sw">ما عندك حساب؟ تواصل مع مدير الموقع</p><p class="lg-ft">Renty Jordan · رِنتي</p>`,()=>authGo());
+function openLogin(){const l=lgOpen('تسجيل الدخول','أهلاً بعودتك',fld('em','البريد الإلكتروني','email','username')+fld('pw','كلمة المرور','password','current-password')+`<p class="lg-err" id="lerr"></p><button type="button" class="lg-btn" data-login="in">دخول</button><button type="button" class="lg-demo" data-trial>تجربة الموقع بدون حساب</button><button type="button" class="lg-back" data-lgback>رجوع للصفحة التعريفية</button><p class="lg-sw">ما عندك حساب؟ <button type="button" class="lnk" data-contact>تواصل معنا</button></p><p class="lg-ft">Renty Jordan · رِنتي</p>`,()=>authGo());
  l.insertAdjacentHTML('beforeend','<button type="button" class="lg-x" data-lgback aria-label="إغلاق">✕</button>');
- l.onclick=e=>{if(e.target.closest('[data-lgback]'))l.close()}}
+ l.onclick=e=>{if(e.target.closest('[data-contact]')){l.close();showLanding();$('#contact').scrollIntoView({behavior:'smooth',block:'center'})}else if(e.target.closest('[data-lgback]'))l.close()}}
 async function authGo(){const e=$('#em').value.trim(),p=$('#pw').value;
  const r=await CL.sb.auth.signInWithPassword({email:e,password:p});
  if(r.error){const g=r.error.message||'';$('#lerr').textContent=/Invalid login/i.test(g)?'البريد أو كلمة المرور غير صحيحة':/Email not confirmed/i.test(g)?'الحساب غير مؤكد، تواصل مع مدير الموقع':'تعذّر الدخول: '+g}}

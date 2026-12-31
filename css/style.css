@@ -472,3 +472,6 @@ body:not(.landing) .lg-back{display:none}
 .ld-contact a:hover,.ld-contact a:focus-visible{background:#F2B632;color:#1b2a4a}
 .ld-contact svg{width:22px;height:22px}
 #land .ld-contact p{margin:10px 0 0;color:#fff}
+.ld-reach{margin-top:44px;padding:26px 16px;text-align:center;border-radius:28px;background:linear-gradient(135deg,#1b2a4a,#26407a);color:#fff;scroll-margin:80px}
+#land .ld-reach h2{display:block;margin:0 0 6px;color:#fff;font-size:24px;text-align:center}
+.ld-reach p{margin:0 0 16px;color:#F2B632}
