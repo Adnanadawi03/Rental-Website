@@ -15,6 +15,7 @@ async function onUser(u){
  if(DEMO)return;
  if(!u){forgetLocal();cloudReady=false;CL.uid=null;$('#xo').hidden=true;sync('');showLanding();return}
  if(CL.uid===u.id)return;
+ if(!u.user_metadata?.pw_changed){showLanding();openChangePassword();return}
  showLanding(false);CL.uid=u.id;$('#mail').textContent=u.email||'';if($('#lg').open)$('#lg').close();
  $('#xo').hidden=false;sync('جارٍ التحميل...');
  claimLocal(u.id);

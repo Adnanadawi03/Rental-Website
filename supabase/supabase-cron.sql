@@ -6,7 +6,7 @@ select cron.schedule(
   '0 6 * * *',
   $$
   select net.http_post(
-    url := 'https://lpdihpqtkozwqgtjgqxv.supabase.co/functions/v1/notify',
+    url := 'https://lpdihpqtkozwqgtjgqxv.supabase.co/functions/v1/smooth-function',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-cron-secret', 'PUT_CRON_SECRET_HERE'),
     body := '{}'::jsonb,
     timeout_milliseconds := 60000
