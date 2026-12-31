@@ -464,3 +464,11 @@ body:not(.landing) .lg-back{display:none}
 }
 @media (min-width:641px){:root #lg.signup .lg-lang.lang .lang-btn{color:var(--ink);border-color:var(--line)}}
 #lg .lg-back{display:none}
+
+.ld-contact{margin-top:14px}
+.ld-contact h3{margin:0 0 10px;font-size:17px}
+.ld-contact div{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.ld-contact a{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#ffffff1f;color:#fff}
+.ld-contact a:hover,.ld-contact a:focus-visible{background:#F2B632;color:#1b2a4a}
+.ld-contact svg{width:22px;height:22px}
+#land .ld-contact p{margin:10px 0 0;color:#fff}
