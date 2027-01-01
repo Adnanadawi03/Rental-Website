@@ -74,6 +74,7 @@ Renty. جميع الحقوق محفوظة|Renty. All rights reserved
 المتأخرات|Overdue
 دينار|JOD
 العملة|Currency
+آخر|Other
 عملة الدفع|Payment currency
 الإيجار الشهري|Monthly rent
 مستحقة قريباً|Due soon
