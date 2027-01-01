@@ -15,7 +15,7 @@ document.addEventListener('click',e=>{
  if(d.wp!==undefined){sendReceiptPdf(+d.wp);return}
  if(d.wshare!==undefined){shareRP();return}
  if(d.wdl!==undefined){if(RP)dlBlob(RP.blob,RP.name);return}
- if(d.wsave!==undefined){S.cc=($('#cc').value||'962').replace(/\D/g,'');S.tplR=$('#tr').value;S.tplM=$('#tm').value;save();toast('تم الحفظ');return}
+ if(d.wsave!==undefined){S.tplR=$('#tr').value;S.tplM=$('#tm').value;save();toast('تم الحفظ');return}
  if(d.wreset!==undefined){delete S.tplR;delete S.tplM;save();render();return}
   if(d.notif!==undefined){Notification.requestPermission().then(()=>{render();checkAlerts(1)});return}
  if(d.ntest!==undefined){notify('تجربة التنبيه','هكذا ستظهر تنبيهات الإيجارات على جهازك');return}

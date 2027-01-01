@@ -12,5 +12,5 @@ function checkAlerts(force,open){
  if(!fresh.length)return;
  al.forEach(x=>sent[kf(x)]=1);try{localStorage.setItem('rent-notif2',JSON.stringify(sent))}catch(e){}
  const late=fresh.filter(x=>x.st==='متأخرة'),when=x=>x.left===0?'اليوم':x.left===1?'غداً':'بعد '+x.left+' أيام';
- const lines=fresh.sort((a,b)=>a.left-b.left).slice(0,5).map(x=>x.tenant+' ('+x.code+') '+(x.st==='متأخرة'?'متأخرة '+Math.abs(x.left)+' يوم':when(x))+' - '+nf(x.owed>0?x.owed:x.val-x.part)+' دينار');
+ const lines=fresh.sort((a,b)=>a.left-b.left).slice(0,5).map(x=>x.tenant+' ('+x.code+') '+(x.st==='متأخرة'?'متأخرة '+Math.abs(x.left)+' يوم':when(x))+' - '+nf(x.owed>0?x.owed:x.val-x.part)+' '+cn(x));
  notify('Renty: '+late.length+' متأخرة، '+(fresh.length-late.length)+' مستحقة قريباً',lines.join('\n')+(fresh.length>5?'\nوغيرها...':''))}

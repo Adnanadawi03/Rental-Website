@@ -73,6 +73,10 @@ Renty. جميع الحقوق محفوظة|Renty. All rights reserved
 السنة|Year
 المتأخرات|Overdue
 دينار|JOD
+العملة|Currency
+عملة الدفع|Payment currency
+الإيجار الشهري|Monthly rent
+مستحقة قريباً|Due soon
 لا توجد دفعات متأخرة|No overdue payments
 مستحقة قريباً (دينار)|Due soon (JOD)
 نسبة الإشغال|Occupancy

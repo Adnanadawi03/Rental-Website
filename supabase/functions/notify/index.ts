@@ -45,12 +45,14 @@ function digest(S: any, t: string) {
   const items = (S.contracts ?? []).map((c: any) => calc(c, S, t));
   const when = (x: any) => x.left === 0 ? "اليوم" : x.left === 1 ? "غداً" : "بعد " + x.left + " أيام";
   const amt = (x: any) => nf(x.owed > 0 ? x.owed : x.val - x.part);
+  const CUR: any = { USD: "دولار", ILS: "شيكل", SAR: "ريال سعودي", AED: "درهم إماراتي", KWD: "دينار كويتي", QAR: "ريال قطري", EGP: "جنيه مصري", IQD: "دينار عراقي", EUR: "يورو" };
+  const cur = (x: any) => CUR[x.cur] ?? "دينار";
   const soon = items.filter((x: any) => x.st === "مستحقة قريباً").sort((a: any, b: any) => a.left - b.left);
   const late = items.filter((x: any) => x.st === "متأخرة" && le > 0 && (Math.abs(x.left) - 1) % le === 0)
     .sort((a: any, b: any) => a.left - b.left);
   const lines = [
-    ...late.map((x: any) => `${x.tenant} (${x.code}) متأخرة ${Math.abs(x.left)} يوم - ${amt(x)} دينار`),
-    ...soon.map((x: any) => `${x.tenant} (${x.code}) ${when(x)} - ${amt(x)} دينار`),
+    ...late.map((x: any) => `${x.tenant} (${x.code}) متأخرة ${Math.abs(x.left)} يوم - ${amt(x)} ${cur(x)}`),
+    ...soon.map((x: any) => `${x.tenant} (${x.code}) ${when(x)} - ${amt(x)} ${cur(x)}`),
   ];
   return { late: late.length, soon: soon.length, lines };
 }

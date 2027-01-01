@@ -35,7 +35,8 @@ async function exportTenant(code){
   [[1,l1,v1],[4,l2,v2]].forEach(([f,l,v])=>{put(r,f,f,l,{color:MUT,size:10,align:'right',border});put(r,f+1,f+2,v===''||v==null?'—':v,{bold:true,align:'right',border})});return r};
  pair('المالك',x.owner,'هاتف المستأجر',x.phone);
  pair('بداية العقد',fd(x.start),'نهاية العقد',fd(x.end));
- pair('الإيجار الشهري',+x.rent||'','الإيجار السنوي',x.rent?x.rent*12:'');
+ pair('العملة',cn(x),'','');
+  pair('الإيجار الشهري',+x.rent||'','الإيجار السنوي',x.rent?x.rent*12:'');
  pair('دورة الدفع (أشهر)',+x.cycle||'','قيمة الدفعة',+x.val||'');
  pair('المسدد (بالأشهر)',+x.rent?+(x.rec/x.rent).toFixed(2):'','من الدفعة الحالية',+x.part||0);
  const sr=pair('حالة الدفعة',x.st,'حالة العقد',x.cst);

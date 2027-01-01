@@ -42,3 +42,11 @@ function checkBackup(d){
  if(d.lists)need(d.lists.cycles.every(num));
  ['alertPay','alertContract','lateEvery','year'].forEach(k=>need(num(d[k])));
  return d}
+
+const CURS={JOD:'دينار',USD:'دولار',ILS:'شيكل',SAR:'ريال سعودي',AED:'درهم إماراتي',KWD:'دينار كويتي',QAR:'ريال قطري',EGP:'جنيه مصري',IQD:'دينار عراقي',EUR:'يورو'};
+const CCS=[['962','الأردن'],['970','فلسطين'],['966','السعودية'],['971','الإمارات'],['965','الكويت'],['974','قطر'],['973','البحرين'],['968','عُمان'],['964','العراق'],['963','سوريا'],['961','لبنان'],['20','مصر'],['90','تركيا'],['1','أمريكا وكندا'],['44','بريطانيا'],['49','ألمانيا']];
+const cn=c=>CURS[c&&c.cur]||CURS.JOD;
+const ccOf=c=>String((c&&c.cc)||S.cc||'962').replace(/\D/g,'');
+const conOf=code=>S.contracts.find(c=>c.code===code);
+// مجموع منفصل لكل عملة
+function money(list,val,cur=x=>x){const t={};list.forEach(x=>{const k=cn(cur(x));t[k]=(t[k]||0)+val(x)});const e=Object.entries(t).filter(([,v])=>v);return e.length?e.map(([k,v])=>nf(v)+' '+k).join(' + '):'0'}
